@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiom Crim — регистрация</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="register">
+  <div class="auth">
+    <aside class="auth-side">
+      <a href="index.html" class="logo" style="padding:0"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+      <svg class="plan" viewBox="0 0 520 300" aria-hidden="true">
+        <g fill="#14281f" stroke="#9db8aa" stroke-width="2" stroke-linejoin="round">
+          <polygon points="20,30 240,14 260,146 38,166"/>
+          <polygon points="240,14 500,44 480,156 260,146"/>
+          <polygon points="38,176 260,158 276,280 50,288"/>
+        </g>
+      </svg>
+      <p>Заявки и статусы по вашим участкам в одном месте.</p>
+    </aside>
+    <main class="auth-main">
+      <form class="auth-box" id="register-form" novalidate>
+        <div>
+          <h1>Регистрация</h1>
+          <p class="sub">Создайте личный кабинет. Мы отправим код подтверждения на вашу почту.</p>
+        </div>
+        <div class="login-error" id="register-error" role="alert"></div>
+        <label class="field">Имя<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="field">Email<input type="email" name="email" autocomplete="email" maxlength="100" required></label>
+        <label class="field">Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7" maxlength="30" required></label>
+        <label class="field">Пароль<input type="password" name="password" autocomplete="new-password" minlength="8" required><small class="hint">Не короче 8 символов</small></label>
+        <label class="field">Повторите пароль<input type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>Я согласен на обработку персональных данных в соответствии с [ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ]</span></label>
+        <button type="submit" class="btn btn-accent">Зарегистрироваться</button>
+        <p class="note">Уже есть кабинет? <a href="login.html" class="link-u">Войти</a></p>
+      </form>
+
+      <form class="auth-box" id="verify-form" hidden novalidate>
+        <div>
+          <h1>Подтвердите почту</h1>
+          <p class="sub">Мы отправили 6-значный код на <b id="verify-email"></b>. Код действует 30 минут. Если письма нет, проверьте папку «Спам».</p>
+        </div>
+        <div class="login-error" id="verify-error" role="alert"></div>
+        <div class="login-ok" id="verify-ok" role="status"></div>
+        <label class="field">Код из письма<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required class="code-input"></label>
+        <button type="submit" class="btn btn-accent">Подтвердить</button>
+        <button type="button" class="btn btn-dark" id="resend-btn">Отправить код ещё раз</button>
+        <p class="note"><a href="register.html" class="link-u">Изменить email</a> · <a href="login.html" class="link-u">Войти</a></p>
+      </form>
+    </main>
+  </div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

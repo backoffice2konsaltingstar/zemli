@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiom Crim — вход в кабинет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+  <div class="auth">
+    <aside class="auth-side">
+      <a href="index.html" class="logo" style="padding:0"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+      <svg class="plan" viewBox="0 0 520 300" aria-hidden="true">
+        <g fill="#14281f" stroke="#9db8aa" stroke-width="2" stroke-linejoin="round">
+          <polygon points="20,30 240,14 260,146 38,166"/>
+          <polygon points="240,14 500,44 480,156 260,146"/>
+          <polygon points="38,176 260,158 276,280 50,288"/>
+        </g>
+      </svg>
+      <p>Заявки и статусы по вашим участкам в одном месте.</p>
+    </aside>
+    <main class="auth-main">
+      <form class="auth-box" id="login-form">
+        <div>
+          <h1>Вход в кабинет</h1>
+          <p class="sub">Введите email и пароль, указанные при регистрации, или логин, который вам выдали.</p>
+        </div>
+        <div class="login-error" id="login-error" role="alert"></div>
+        <label class="field">Email или логин<input type="text" name="login" autocomplete="username" required></label>
+        <label class="field">Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn btn-accent">Войти</button>
+        <p class="note">Нет кабинета? <a href="register.html" class="link-u">Зарегистрироваться</a> · <a href="index.html" class="link-u">На главную</a></p>
+      </form>
+    </main>
+  </div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

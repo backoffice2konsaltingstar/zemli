@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiom Crim — личный кабинет</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="cabinet" data-page="cabinet">
+<div class="app">
+  <aside class="side">
+    <a href="index.html" class="logo"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+    <nav class="menu" aria-label="Основная навигация">
+      <div class="menu-group">
+        <div class="menu-title">РАЗДЕЛЫ</div>
+        <a href="index.html"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Участки</a>
+        <a href="#requests" class="active"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>Мои заявки</a>
+        <a href="#clients"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg>Мои клиенты</a>
+      </div>
+    </nav>
+    <div class="menu side-user">
+      <div class="menu-group">
+        <a href="login.html"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="user-name">[ИМЯ ПОЛЬЗОВАТЕЛЯ]</span></a>
+        <a href="login.html"><svg class="i" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Выйти</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div>
+      <h1 class="page-title">Личный кабинет</h1>
+      <p class="sub">Данные загружаются из Google-таблицы по вашему логину.</p>
+    </div>
+
+    <div class="summary">
+      <div class="stat"><span>Статус заявки</span><strong>[СТАТУС]</strong></div>
+      <div class="stat"><span>Выбранный участок</span><strong>[УЧАСТОК]</strong></div>
+      <div class="stat"><span>Ваш менеджер</span><strong>[ИМЯ МЕНЕДЖЕРА]</strong></div>
+    </div>
+
+    <section class="panel" id="requests">
+      <h2>Мои заявки</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Дата</th><th>Участок</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody id="requests-body">
+            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
+            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
+            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="clients">
+      <div class="panel-head">
+        <div>
+          <h2>Мои клиенты</h2>
+          <p class="sub">Закрепите за собой клиента, которому вы показали объект. Если он купит, вы получите вознаграждение.</p>
+        </div>
+        <button type="button" class="btn btn-accent" data-fix-open>Закрепить клиента</button>
+      </div>
+      <ul class="rules">
+        <li>Клиент закрепляется за вами на <b data-fix-days>90</b> дней с момента фиксации.</li>
+        <li>Один клиент (телефон) закрепляется только за одним агентом: кто первый, того и клиент.</li>
+        <li>Фиксацию проверяет менеджер: статус сменится на «Закреплён» или «Отклонён».</li>
+        <li>Вознаграждение: <b data-reward>[РАЗМЕР И УСЛОВИЯ ВОЗНАГРАЖДЕНИЯ]</b></li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Клиент</th><th>Телефон</th><th>Объект</th><th>Дата показа</th><th>Статус</th><th>Закреплён до</th><th>Вознаграждение</th></tr></thead>
+          <tbody id="clients-body">
+            <tr><td>[ИМЯ КЛИЕНТА]</td><td>[ТЕЛЕФОН]</td><td>[ОБЪЕКТ]</td><td>[ДАТА]</td><td><span class="status">На проверке</span></td><td>[ДАТА]</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
