@@ -556,3 +556,14 @@ ul.adv { margin: 0; padding-left: 22px; display: flex; flex-direction: column; g
 .project h3 { margin: 0; font-size: 19px; }
 .project p { margin: 0; }
 @media (max-width: 700px) { .project { grid-template-columns: minmax(0, 1fr); } .project img { height: 180px; } }
+
+/* ===== Под фото: «Комиссия» и «Адрес» ===== */
+.duo { display: flex; flex-wrap: wrap; gap: 16px; }
+.duo-card { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border-radius: 14px; border: 1px solid var(--line); }
+.duo-card h2 { margin: 0; font-size: 20px; }
+.duo-card p { margin: 0; }
+.duo-card .map-thumb { width: 100%; margin-top: auto; }
+.commission-rate { font-family: 'Literata', Georgia, serif; font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--accent-hi); white-space: nowrap; }
+.text-link { margin-top: auto; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.text-link:hover { color: var(--accent-hi); }
+[data-client="on"] .commission { display: none; }
