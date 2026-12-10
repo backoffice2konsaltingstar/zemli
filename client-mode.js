@@ -8,6 +8,15 @@
   function apply() { if (on) root.dataset.client = 'on'; else delete root.dataset.client; }
   apply();
 
+  // Комиссию видит только тот, кто вошёл в кабинет (ключ входа ставит app.js).
+  function checkAgent() {
+    var token = null;
+    try { token = sessionStorage.getItem('axiom_token'); } catch (e) { /* приватный режим */ }
+    if (token) root.dataset.agent = 'on'; else delete root.dataset.agent;
+  }
+  checkAgent();
+  window.addEventListener('pageshow', checkAgent); // возврат кнопкой «Назад» после выхода
+
   document.addEventListener('DOMContentLoaded', function () {
     var menu = document.querySelector('.side-user .menu-group');
     if (!menu) return;
