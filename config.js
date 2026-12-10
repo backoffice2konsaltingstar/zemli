@@ -1,7 +1,7 @@
 // Адрес веб-приложения Google Apps Script (см. backend/README.md).
 // Таблица отвечает за заявки, вход и кабинет. Каталог и страницы объектов статичные (site/*.html).
 window.AXIOM = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbzEENYSHtB57IlFxKjedLfS-n4P2_7A6dejq3GpBlzoRHx-J8IHHjKu4oVSAInDlThl2A/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbx5WhiC8NjY9PQ4_cHN9L7k7RFK2Y9FnFiY0Enw18lAY_C9xpENBlQLxncxvmmkbsuOWw/exec',
 
   // Контакты для кнопки «Показать контакты». Пустое поле не показывается.
   // Пока все пустые, в окне видны плейсхолдеры в скобках.

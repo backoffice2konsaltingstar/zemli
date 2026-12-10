@@ -179,7 +179,7 @@
       var btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; err.style.display = 'none';
       post('login', { login: form.login.value, password: form.password.value })
-        .then(function (d) { sessionStorage.setItem(TOKEN_KEY, d.token); location.href = 'cabinet.html'; })
+        .then(function (d) { localStorage.setItem(TOKEN_KEY, d.token); location.href = 'cabinet.html'; })
         .catch(function (ex) {
           if (ex.code === 'NEED_VERIFY') { location.href = 'register.html?step=code&email=' + encodeURIComponent(form.login.value.trim()); return; }
           err.textContent = ex.message; err.style.display = 'block'; btn.disabled = false;
@@ -188,6 +188,9 @@
   }
 
   /* ---------- регистрация ---------- */
+
+  var REF_KEY = 'axiom_ref';
+  function cleanRef(v) { v = String(v || '').trim(); return /^[A-Za-z0-9]{4,20}$/.test(v) ? v : ''; }
 
   function initRegister() {
     var reg = document.getElementById('register-form');
@@ -208,6 +211,10 @@
     function busy(btn, on, text) { btn.disabled = on; if (text) btn.textContent = text; }
 
     var qs = new URLSearchParams(location.search);
+    var ref = cleanRef(qs.get('ref'));
+    try { if (ref) localStorage.setItem(REF_KEY, ref); else ref = cleanRef(localStorage.getItem(REF_KEY)); } catch (e) { /* приватный режим */ }
+    var noInvite = document.getElementById('no-invite');
+    if (!ref && qs.get('step') !== 'code') { reg.hidden = true; noInvite.hidden = false; return; }
     if (qs.get('step') === 'code' && qs.get('email')) {
       toCode(qs.get('email'));
       show(verOk, 'Почта ещё не подтверждена. Введите код из письма или запросите новый.');
@@ -231,7 +238,7 @@
       if (!f.consent.checked) return show(regErr, 'Нужно согласие на обработку персональных данных');
       var btn = f.querySelector('button[type="submit"]');
       busy(btn, true, 'Отправляем код…');
-      post('register', { name: f.name.value, email: f.email.value, phone: f.phone.value, password: pass, consent: true })
+      post('register', { ref: ref, name: f.name.value, email: f.email.value, phone: f.phone.value, password: pass, consent: true })
         .then(function (d) { f.password.value = ''; f.password2.value = ''; toCode(d.email); show(verOk, ''); })
         .catch(function (ex) { show(regErr, ex.message); })
         .then(function () { busy(btn, false, 'Зарегистрироваться'); });
@@ -245,7 +252,7 @@
       var btn = ver.querySelector('button[type="submit"]');
       busy(btn, true, 'Проверяем…');
       post('verify', { email: email, code: code })
-        .then(function (d) { sessionStorage.setItem(TOKEN_KEY, d.token); location.href = 'cabinet.html'; })
+        .then(function (d) { localStorage.setItem(TOKEN_KEY, d.token); location.href = 'cabinet.html'; })
         .catch(function (ex) { show(verErr, ex.message); busy(btn, false, 'Подтвердить'); });
     });
 
@@ -280,24 +287,41 @@
 
   function initCabinet() {
     document.querySelectorAll('a[href="login.html"]').forEach(function (a) {
-      if (/Выйти/.test(a.textContent)) a.addEventListener('click', function () { sessionStorage.removeItem(TOKEN_KEY); });
+      if (/Выйти/.test(a.textContent)) a.addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); });
     });
     var cfg = window.AXIOM || {};
     var reward = document.querySelector('[data-reward]');
     if (reward && cfg.AGENT_REWARD) reward.textContent = cfg.AGENT_REWARD;
     var fixBtn = document.querySelector('[data-fix-open]');
     if (!API) { if (fixBtn) fixBtn.addEventListener('click', function () { toast('Фиксация заработает после подключения таблицы'); }); return; }
-    var token = sessionStorage.getItem(TOKEN_KEY);
+    var token = localStorage.getItem(TOKEN_KEY);
     if (!token) { location.href = 'login.html'; return; }
     var plots = [];
 
     function logoutIfSession(ex) {
-      if (/Сесси/.test(ex.message)) { sessionStorage.removeItem(TOKEN_KEY); location.href = 'login.html'; return true; }
+      if (/Сесси/.test(ex.message)) { localStorage.removeItem(TOKEN_KEY); location.href = 'login.html'; return true; }
       return false;
     }
     function plotName(id) { var p = plots.filter(function (x) { return String(x.id) === String(id); })[0]; return p ? p.name : dash(id); }
 
+    function renderInvite(me) {
+      var field = document.getElementById('invite-link'), btn = document.getElementById('invite-copy'), count = document.getElementById('invite-count');
+      if (!field) return;
+      var code = cleanRef(me.profile && me.profile.ref_code);
+      if (!code) { field.value = 'Ссылка появится после обновления скрипта таблицы'; return; }
+      field.value = new URL('welcome.html?ref=' + code, location.href).href;
+      btn.disabled = false;
+      btn.onclick = function () {
+        function manual() { field.focus(); field.select(); toast('Выделил ссылку — скопируйте её'); }
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(field.value).then(function () { toast('Ссылка скопирована'); }, manual);
+        else manual();
+      };
+      var list = me.invited || [];
+      count.textContent = list.length ? 'Приглашено вами: ' + list.length + ' — ' + list.join(', ') : 'По вашей ссылке пока никто не зарегистрировался.';
+    }
+
     function render(me) {
+      renderInvite(me);
       setText('#user-name', dash(me.profile.name));
       var stats = document.querySelectorAll('.stat strong');
       if (stats[0]) stats[0].textContent = dash(me.profile.status);

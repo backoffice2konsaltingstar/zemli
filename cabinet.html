@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Axiom Crim — личный кабинет</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
-  <script src="client-mode.js"></script>
+  <script src="gate.js?v=8d79baac"></script>
+  <link rel="stylesheet" href="style.css?v=8f0cc525">
+  <script src="theme.js?v=aeb85c1e"></script>
+  <script src="client-mode.js?v=547f59ae"></script>
 </head>
 <body class="cabinet" data-page="cabinet">
 <div class="app">
@@ -35,6 +36,15 @@
       <h1 class="page-title">Личный кабинет</h1>
       <p class="sub">Данные загружаются из Google-таблицы по вашему логину.</p>
     </div>
+
+    <section class="panel" id="invite">
+      <div class="panel-head"><div><h2>Пригласить агента</h2><p class="sub">Отправьте коллеге свою ссылку: зарегистрироваться можно только по ней. Вознаграждение за привлечение партнёра — 10%.</p></div></div>
+      <div class="invite-row">
+        <input class="copy-field" id="invite-link" readonly aria-label="Ваша ссылка-приглашение" value="Загружаем…">
+        <button type="button" class="btn btn-accent btn-small" id="invite-copy" disabled>Скопировать</button>
+      </div>
+      <p class="muted-line" id="invite-count"></p>
+    </section>
 
     <div class="summary">
       <div class="stat"><span>Статус заявки</span><strong>[СТАТУС]</strong></div>
@@ -81,7 +91,7 @@
     </section>
   </main>
 </div>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=c671a55d"></script>
+  <script src="app.js?v=ca8fd326"></script>
 </body>
 </html>

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Axiom Crim — регистрация</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css?v=8f0cc525">
+  <script src="theme.js?v=aeb85c1e"></script>
 </head>
 <body data-page="register">
   <div class="auth">
     <aside class="auth-side">
-      <a href="index.html" class="logo" style="padding:0"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+      <a href="welcome.html" class="logo" style="padding:0"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
       <svg class="plan" viewBox="0 0 520 300" aria-hidden="true">
         <g fill="#14281f" stroke="#9db8aa" stroke-width="2" stroke-linejoin="round">
           <polygon points="20,30 240,14 260,146 38,166"/>
@@ -21,10 +21,19 @@
       <p>Заявки и статусы по вашим участкам в одном месте.</p>
     </aside>
     <main class="auth-main">
+      <div class="auth-box" id="no-invite" hidden>
+        <div>
+          <h1>Нужно приглашение</h1>
+          <p class="sub">Зарегистрироваться можно только по ссылке от агента, который уже работает на платформе. Попросите её у коллеги или напишите в отдел продаж.</p>
+        </div>
+        <a class="btn btn-accent" href="https://t.me/zolotie_berega1" target="_blank" rel="noopener">Написать в Telegram</a>
+        <p class="note">Уже есть кабинет? <a href="login.html" class="link-u">Войти</a> · <a href="welcome.html" class="link-u">О платформе</a></p>
+      </div>
+
       <form class="auth-box" id="register-form" novalidate>
         <div>
           <h1>Регистрация</h1>
-          <p class="sub">Создайте личный кабинет. Мы отправим код подтверждения на вашу почту.</p>
+          <p class="sub">Вас пригласил агент-партнёр. Создайте кабинет: мы отправим код подтверждения на вашу почту.</p>
         </div>
         <div class="login-error" id="register-error" role="alert"></div>
         <label class="field">Имя<input type="text" name="name" autocomplete="name" maxlength="80" required></label>
@@ -51,7 +60,7 @@
       </form>
     </main>
   </div>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=c671a55d"></script>
+  <script src="app.js?v=ca8fd326"></script>
 </body>
 </html>

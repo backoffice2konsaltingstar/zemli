@@ -567,3 +567,8 @@ ul.adv { margin: 0; padding-left: 22px; display: flex; flex-direction: column; g
 .text-link { margin-top: auto; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .text-link:hover { color: var(--accent-hi); }
 [data-client="on"] .commission { display: none; }
+
+/* ===== Приглашения ===== */
+#no-invite[hidden] { display: none; }
+.invite-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.invite-row .copy-field { flex: 1 1 280px; width: auto; }
