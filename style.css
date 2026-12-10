@@ -566,7 +566,4 @@ ul.adv { margin: 0; padding-left: 22px; display: flex; flex-direction: column; g
 .commission-rate { font-family: 'Literata', Georgia, serif; font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--accent-hi); white-space: nowrap; }
 .text-link { margin-top: auto; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .text-link:hover { color: var(--accent-hi); }
-/* без входа в кабинет и в режиме «С клиентом» комиссии не видно */
-.commission { display: none; }
-[data-agent="on"] .commission { display: flex; }
-[data-agent="on"][data-client="on"] .commission { display: none; }
+[data-client="on"] .commission { display: none; }
