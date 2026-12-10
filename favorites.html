@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Axiom Crim — Избранное</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="client-mode.js"></script>
+</head>
+<body data-page="favorites">
+<div class="app">
+  <aside class="side">
+    <a href="index.html" class="logo"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+    <nav class="menu" aria-label="Основная навигация">
+      <div class="menu-group">
+        <div class="menu-title">РАЗДЕЛЫ</div>
+        <a href="index.html"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Участки</a>
+        <a href="index.html#map"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>На карте</a>
+        <a href="selections.html"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>Подборки</a>
+        <a href="favorites.html" class="active"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Избранное</a>
+        <a href="index.html#request"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>Оставить заявку</a>
+      </div>
+    </nav>
+    <div class="menu side-user">
+      <div class="menu-group">
+        <a href="login.html"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Личный кабинет</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <h1 class="page-title">Избранное <span id="fav-count"></span></h1>
+    <section id="plots" class="catalog" aria-label="Избранные участки"></section>
+    <div id="fav-empty" class="sel-empty" hidden>
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <h2>В избранном пока пусто</h2>
+      <p>Нажмите на сердечко на карточке участка, и он появится здесь.</p>
+      <a href="index.html" class="btn btn-accent">Перейти к участкам</a>
+    </div>
+  </main>
+</div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="objects.js"></script>
+  <script src="favorites.js"></script>
+  <script src="selections.js"></script>
+</body>
+</html>

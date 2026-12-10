@@ -6,6 +6,8 @@
   <title>Axiom Crim — земельные участки</title>
   <meta name="description" content="Четыре земельных участка в продаже: площадь, категория, цена. Заявка онлайн и личный кабинет.">
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="client-mode.js"></script>
 </head>
 <body data-page="home">
 <div class="app">
@@ -16,6 +18,8 @@
         <div class="menu-title">РАЗДЕЛЫ</div>
         <a href="index.html" class="active"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Участки</a>
         <a href="#map" data-open-map><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>На карте</a>
+        <a href="selections.html"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>Подборки</a>
+        <a href="favorites.html"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Избранное</a>
         <a href="#request"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>Оставить заявку</a>
       </div>
     </nav>
@@ -44,36 +48,45 @@
         <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" placeholder="Введите название участка" aria-label="Поиск по участкам">
       </label>
+      <button type="button" class="chip" data-filter-btn aria-expanded="false" aria-controls="filters"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Фильтры<b class="filter-count" hidden></b></button>
       <span class="spacer"></span>
       <button type="button" class="chip" data-sort-btn aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-sort-label>Актуальные</span></button>
       <button type="button" class="chip" data-open-map><svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>На карте</button>
     </div>
 
+    <form id="filters" class="filters" aria-label="Фильтры участков" hidden>
+      <label class="field">Цена от, ₽<input type="number" name="priceMin" min="0" step="50000" inputmode="numeric"></label>
+      <label class="field">Цена до, ₽<input type="number" name="priceMax" min="0" step="50000" inputmode="numeric"></label>
+      <label class="field">Участок от, сот.<input type="number" name="areaMin" min="0" step="any" inputmode="decimal"></label>
+      <label class="field">Участок до, сот.<input type="number" name="areaMax" min="0" step="any" inputmode="decimal"></label>
+      <button type="reset" class="btn btn-line btn-small">Сбросить</button>
+    </form>
+
     <section id="plots" class="catalog" aria-label="Участки в продаже">
-      <article class="plot" data-map="https://yandex.ru/maps/?text=%D0%9D%D0%BE%D0%B2%D0%BE%D0%B8%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%81%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BF%D0%BE%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%2C%20%D0%9A%D1%80%D1%8B%D0%BC" data-address="Новоивановское сельское поселение, Западное побережье, Крым">
+      <article class="plot" data-price="1400000" data-area="6.24" data-map="https://yandex.ru/maps/?text=%D0%9D%D0%BE%D0%B2%D0%BE%D0%B8%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%81%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D0%B5%20%D0%BF%D0%BE%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%2C%20%D0%9A%D1%80%D1%8B%D0%BC" data-address="Новоивановское сельское поселение, Западное побережье, Крым">
         <a href="plot.html" class="plot-link">
-          <div class="plot-photo">
+          <div class="plot-photo" data-photos="img/zolotye-berega/01.jpg,img/zolotye-berega/02.jpg,img/zolotye-berega/03.jpg,img/zolotye-berega/04.jpg,img/zolotye-berega/07.jpg">
             <img src="img/zolotye-berega/01.jpg" alt="Коса Беляус с высоты">
             <span class="badge">Новое</span>
             <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
           </div>
           <div class="plot-loc">Западное побережье · Крым</div>
           <h3>Золотые Берега — Крымские Мальдивы</h3>
-          <div class="plot-meta"><span>Дома 35–72 м²</span><span>от 6,24 сот.</span></div>
+          <div class="plot-meta"><span>Участок от 6,24 сот.</span><span>Дома 35–72 м²</span></div>
           <div class="tags"><span class="tag">Сдача I кв. 2027</span><span class="tag">ДКП</span><span class="tag">20 вариантов</span></div>
           <div class="price">от 1 400 000 ₽</div>
         </a>
       </article>
-      <article class="plot" data-map="https://yandex.ru/maps/?text=%D1%81%D0%B5%D0%BB%D0%BE%20%D0%A1%D1%83%D0%B2%D0%BE%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%2C%20%D0%A1%D0%B0%D0%BA%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C%20%D0%9A%D1%80%D1%8B%D0%BC" data-address="село Суворовское, Западное побережье, Крым">
+      <article class="plot" data-price="1350000" data-area="6" data-map="https://yandex.ru/maps/?text=%D1%81%D0%B5%D0%BB%D0%BE%20%D0%A1%D1%83%D0%B2%D0%BE%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%2C%20%D0%A1%D0%B0%D0%BA%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%2C%20%D0%9A%D1%80%D1%8B%D0%BC" data-address="село Суворовское, Западное побережье, Крым">
         <a href="plot-2.html" class="plot-link">
-          <div class="plot-photo">
+          <div class="plot-photo" data-photos="img/zolotye-berega-evpatoriya/01.jpg,img/zolotye-berega-evpatoriya/03.jpg,img/zolotye-berega-evpatoriya/08.jpg,img/zolotye-berega-evpatoriya/12.jpg,img/zolotye-berega-evpatoriya/13.jpg">
             <img src="img/zolotye-berega-evpatoriya/01.jpg" alt="Модульные дома в посёлке">
             <span class="badge">Новое</span>
             <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
           </div>
           <div class="plot-loc">Западное побережье · Крым</div>
           <h3>Золотые Берега — Евпатория</h3>
-          <div class="plot-meta"><span>Дома 35–72 м²</span><span>от 6 сот.</span></div>
+          <div class="plot-meta"><span>Участок от 6 сот.</span><span>Дома 35–72 м²</span></div>
           <div class="tags"><span class="tag">Сдача I кв. 2027</span><span class="tag">ДКП</span><span class="tag">18 вариантов</span></div>
           <div class="price">от 1 350 000 ₽</div>
         </a>
@@ -131,5 +144,7 @@
 </div>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="objects.js"></script>
+  <script src="selections.js"></script>
 </body>
 </html>

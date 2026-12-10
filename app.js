@@ -455,12 +455,50 @@
     return isFinite(n) && n > 0 ? n : Infinity;
   }
 
+  // карточка без данных (цена или площадь не заполнены) скрывается, когда задан этот фильтр
+  function inRange(raw, min, max) {
+    if (min === undefined && max === undefined) return true;
+    var v = parseFloat(raw);
+    return isFinite(v) && (min === undefined || v >= min) && (max === undefined || v <= max);
+  }
+
+  // листание фото прямо в каталоге: стрелки, точки, свайп
+  function initCardSliders(box) {
+    box.querySelectorAll('[data-photos]').forEach(function (el) {
+      var list = el.dataset.photos.split(','), img = el.querySelector('img'), cur = 0, startX = null, swiped = false;
+      if (!img || list.length < 2) return;
+      el.insertAdjacentHTML('beforeend',
+        '<button type="button" class="slide l" data-step="-1" aria-label="Предыдущее фото"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+        '<button type="button" class="slide r" data-step="1" aria-label="Следующее фото"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
+        '<span class="dots" aria-hidden="true">' + list.map(function (x, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>');
+      var dots = el.querySelectorAll('.dots i');
+      function step(d) {
+        cur = (cur + d + list.length) % list.length;
+        img.src = list[cur];
+        dots.forEach(function (x, i) { x.classList.toggle('on', i === cur); });
+      }
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-step]');
+        if (b || swiped) { e.preventDefault(); e.stopPropagation(); }
+        if (b) step(Number(b.dataset.step));
+        swiped = false;
+      });
+      el.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; swiped = false; }, { passive: true });
+      el.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) { swiped = true; step(dx < 0 ? 1 : -1); }
+      });
+    });
+  }
+
   function initHomeUi() {
     var box = document.getElementById('plots');
     if (!box) return;
     var cards = Array.prototype.slice.call(box.querySelectorAll('.plot'));
     cards.forEach(function (c, i) { c.dataset.order = i; });
     var state = { q: '', sort: 'default' };
+    var filters = document.getElementById('filters');
+    var range = {};
     var empty = document.createElement('p');
     empty.className = 'empty-note'; empty.hidden = true;
     box.after(empty);
@@ -473,16 +511,41 @@
       var shown = 0;
       list.forEach(function (c) {
         var text = (c.querySelector('h3').textContent + ' ' + (c.querySelector('.plot-loc') || {}).textContent).toLowerCase();
-        var ok = text.indexOf(state.q) !== -1 && (state.sort !== 'fav' || isFav(cardKey(c)));
+        var ok = text.indexOf(state.q) !== -1 && (state.sort !== 'fav' || isFav(cardKey(c))) &&
+          inRange(c.dataset.price, range.priceMin, range.priceMax) && inRange(c.dataset.area, range.areaMin, range.areaMax);
         c.hidden = !ok; if (ok) shown++;
         box.appendChild(c);
       });
       empty.hidden = shown > 0;
-      empty.textContent = state.sort === 'fav' && !state.q ? 'В избранном пока пусто. Нажмите ♡ на карточке, чтобы добавить объект.' : 'Ничего не найдено. Попробуйте другой запрос.';
+      empty.textContent = state.sort === 'fav' && !state.q ? 'В избранном пока пусто. Нажмите ♡ на карточке, чтобы добавить объект.' : 'Ничего не найдено. Измените запрос или фильтры.';
     }
 
     var search = document.querySelector('.search input');
-    if (search && !API) search.addEventListener('input', function () { state.q = search.value.trim().toLowerCase(); apply(); });
+    if (search) search.addEventListener('input', function () { state.q = search.value.trim().toLowerCase(); apply(); });
+
+    // фильтры по цене и площади участка
+    var filterBtn = document.querySelector('[data-filter-btn]');
+    if (filters && filterBtn) {
+      var badge = filterBtn.querySelector('.filter-count');
+      var read = function () {
+        var n = 0;
+        range = {};
+        Array.prototype.forEach.call(filters.querySelectorAll('input'), function (i) {
+          var v = parseFloat(i.value);
+          if (isFinite(v)) { range[i.name] = v; n++; }
+        });
+        badge.hidden = !n; badge.textContent = n;
+        apply();
+      };
+      filterBtn.addEventListener('click', function () {
+        filters.hidden = !filters.hidden; filterBtn.setAttribute('aria-expanded', !filters.hidden);
+      });
+      filters.addEventListener('input', read);
+      filters.addEventListener('reset', function () { setTimeout(read, 0); });
+      filters.addEventListener('submit', function (e) { e.preventDefault(); });
+    }
+
+    initCardSliders(box);
 
     box.addEventListener('click', function (e) {
       var b = e.target.closest('.fav');
@@ -604,9 +667,9 @@
     function onScroll() {
       if (Date.now() < lock || !secs.every(Boolean)) return;
       var line = window.innerHeight * 0.35, cur = 0;
-      secs.forEach(function (s, i) { if (s.getBoundingClientRect().top <= line) cur = i; });
+      secs.forEach(function (s, i) { if (s.offsetParent && s.getBoundingClientRect().top <= line) cur = i; });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < window.innerHeight) cur = Math.max(cur, i); });
+        secs.forEach(function (s, i) { if (s.offsetParent && s.getBoundingClientRect().top < window.innerHeight) cur = Math.max(cur, i); });
       }
       setTab(cur);
     }
@@ -639,6 +702,9 @@
   if (page === 'home') { initHomeUi(); initRequestForm(); }
   if (page === 'login') initLogin();
   if (page === 'register') initRegister();
+  // общее для selections.js
+  window.AxiomUI = { favs: favs, toggleFav: toggleFav, esc: esc, openModal: openModal, closeModal: closeModal, toast: toast, initCardSliders: initCardSliders };
+
   if (!API) return;
   // Каталог на главной статичный: карточки и страницы объектов собраны вручную и богаче листа plots.
   // Чтобы снова брать каталог из таблицы, верните здесь вызов initCatalog().
