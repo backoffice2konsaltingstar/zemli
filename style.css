@@ -543,3 +543,16 @@ a.map-thumb:hover { background: rgba(201,165,92,.1); }
 [data-client="on"] body[data-page="selections"] .main > :not(.client-lock),
 [data-client="on"] body[data-page="cabinet"] .main > :not(.client-lock) { display: none !important; }
 [data-client="on"] .client-lock { display: flex; }
+
+/* ===== Участки: преимущества, тарифы, проекты рядом ===== */
+ul.adv { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.variant-links { margin-top: 10px; }
+.variant > div:first-child { flex: 1 1 260px; }
+.tariff-sum { font-family: 'Literata', Georgia, serif; font-size: 24px; font-weight: 600; color: var(--accent-hi); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.project { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
+.project img { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+.project > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.project h3 { margin: 0; font-size: 19px; }
+.project p { margin: 0; }
+@media (max-width: 700px) { .project { grid-template-columns: minmax(0, 1fr); } .project img { height: 180px; } }

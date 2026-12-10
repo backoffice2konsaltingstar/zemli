@@ -18,7 +18,7 @@
     return '<article class="plot" data-key="' + esc(key) + '"><a href="' + esc(key) + '" class="plot-link">' +
       '<div class="plot-photo" data-photos="' + esc(o.photos.join(',')) + '"><img src="' + esc(o.photos[0]) + '" alt="' + esc(o.name) + '">' + fav + '</div>' +
       '<div class="plot-loc">' + esc(o.location) + '</div><h3>' + esc(o.name) + '</h3>' +
-      '<div class="plot-meta"><span>Участок ' + esc(o.area) + '</span><span>Дома ' + esc(o.houses) + '</span></div>' +
+      '<div class="plot-meta"><span>Участок ' + esc(o.area) + '</span><span>' + esc(o.address) + '</span></div>' +
       '<div class="tags">' + o.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<div class="price">' + esc(o.price) + '</div></a></article>';
   }

@@ -612,7 +612,7 @@
 
   function contactsHtml() {
     var c = (window.AXIOM && window.AXIOM.CONTACTS) || {};
-    var any = c.phone || c.email || c.telegram || c.whatsapp;
+    var any = c.phone || c.email || c.telegram || c.whatsapp || c.max;
     var rows = [];
     if (!any) {
       rows.push('<li><span>Телефон</span><strong>[ТЕЛЕФОН]</strong></li>', '<li><span>Почта</span><strong>[EMAIL]</strong></li>');
@@ -620,6 +620,7 @@
       if (c.phone) rows.push('<li><span>Телефон</span><a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a></li>');
       if (c.email) rows.push('<li><span>Почта</span><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></li>');
       if (safeUrl(c.telegram)) rows.push('<li><span>Telegram</span><a href="' + esc(c.telegram) + '" target="_blank" rel="noopener">Написать в Telegram</a></li>');
+      if (safeUrl(c.max)) rows.push('<li><span>MAX</span><a href="' + esc(c.max) + '" target="_blank" rel="noopener">Написать в MAX</a></li>');
       if (safeUrl(c.whatsapp)) rows.push('<li><span>WhatsApp</span><a href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener">Написать в WhatsApp</a></li>');
     }
     var name = c.manager || '[ИМЯ МЕНЕДЖЕРА]';
