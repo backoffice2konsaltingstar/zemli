@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Axiom Crim — личный кабинет</title>
   <script src="gate.js?v=8d79baac"></script>
-  <link rel="stylesheet" href="style.css?v=8f0cc525">
+  <link rel="stylesheet" href="style.css?v=bfa4f2ab">
   <script src="theme.js?v=aeb85c1e"></script>
   <script src="client-mode.js?v=547f59ae"></script>
 </head>
@@ -17,8 +17,7 @@
       <div class="menu-group">
         <div class="menu-title">РАЗДЕЛЫ</div>
         <a href="index.html"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Участки</a>
-        <a href="#requests" class="active"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>Мои заявки</a>
-        <a href="#clients"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg>Мои клиенты</a>
+        <a href="cabinet.html" class="active"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg>Личный кабинет</a>
         <a href="selections.html"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg>Подборки</a>
         <a href="favorites.html"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Избранное</a>
       </div>
@@ -32,66 +31,73 @@
   </aside>
 
   <main class="main">
-    <div>
-      <h1 class="page-title">Личный кабинет</h1>
-      <p class="sub">Данные загружаются из Google-таблицы по вашему логину.</p>
+    <div><h1 class="page-title">Личный кабинет</h1></div>
+    <p class="login-error" id="cab-error" role="alert"></p>
+
+    <div class="money">
+      <div class="stat money-main"><span>К выплате</span><strong data-sum="ok">—</strong><div class="split" data-split="ok"></div></div>
+      <div class="stat"><span>В процессе</span><strong data-sum="wait">—</strong><div class="split" data-split="wait"></div></div>
+      <div class="stat"><span>Выплачено всего</span><strong data-sum="paid">—</strong><div class="split" data-split="paid"></div></div>
     </div>
 
-    <section class="panel" id="invite">
-      <div class="panel-head"><div><h2>Пригласить агента</h2><p class="sub">Отправьте коллеге свою ссылку: зарегистрироваться можно только по ней. Вознаграждение за привлечение партнёра — 10%.</p></div></div>
-      <div class="invite-row">
-        <input class="copy-field" id="invite-link" readonly aria-label="Ваша ссылка-приглашение" value="Загружаем…">
-        <button type="button" class="btn btn-accent btn-small" id="invite-copy" disabled>Скопировать</button>
-      </div>
-      <p class="muted-line" id="invite-count"></p>
-    </section>
-
-    <div class="summary">
-      <div class="stat"><span>Статус заявки</span><strong>[СТАТУС]</strong></div>
-      <div class="stat"><span>Выбранный участок</span><strong>[УЧАСТОК]</strong></div>
-      <div class="stat"><span>Ваш менеджер</span><strong>[ИМЯ МЕНЕДЖЕРА]</strong></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="clients">Мои инвесторы <small id="clients-count"></small></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="refs">Мои рефералы <small id="refs-count"></small></button>
     </div>
 
-    <section class="panel" id="requests">
-      <h2>Мои заявки</h2>
+    <section class="panel" id="tab-clients">
+      <div class="panel-head"><div><h2>Добавить инвестора</h2><p class="sub">Вознаграждение считается само: 20% за розничного инвестора (1–2 участка), 10% за оптового (от 10 участков).</p></div></div>
+      <ul class="rules">
+        <li>Один инвестор (телефон) закрепляется только за одним агентом: кто первый, того и инвестор.</li>
+        <li>Инвестор закреплён за вами <b data-fix-days>90</b> дней. Без сделки по истечении срока номер освобождается; статус «Отказ» освобождает его сразу.</li>
+        <li>Статус и сумму сделки вы указываете сами. В «К выплате» сумма попадает после подтверждения менеджером, после этого запись изменить нельзя.</li>
+      </ul>
+      <form class="deal-form fix-form" id="add-client" novalidate>
+        <div class="login-error" role="alert"></div>
+        <div class="deal-grid">
+          <label class="field">Имя инвестора<input name="client_name" maxlength="80" autocomplete="off"></label>
+          <label class="field">Телефон инвестора<input name="client_phone" type="tel" maxlength="30" autocomplete="off"></label>
+          <label class="field">Объект<select name="plot"></select></label>
+          <label class="field">Статус<select name="stage"></select></label>
+          <label class="field">Сумма сделки, ₽<input name="deal_sum" inputmode="numeric" maxlength="13" autocomplete="off"></label>
+          <label class="field">Тип инвестора<select name="investor_type"></select></label>
+          <label class="field">Дата показа (если был)<input name="show_date" type="date"></label>
+          <label class="field deal-wide">Комментарий<input name="comment" maxlength="300" autocomplete="off"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="consent"><span>Инвестор согласен на передачу своих данных Axiom Crim для связи по объекту</span></label>
+        <div><button type="submit" class="btn btn-accent">Добавить инвестора</button></div>
+      </form>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Дата</th><th>Участок</th><th>Сумма</th><th>Статус</th></tr></thead>
-          <tbody id="requests-body">
-            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
-            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
-            <tr><td>[ДАТА]</td><td>[УЧАСТОК]</td><td>[СУММА] ₽</td><td><span class="status">[СТАТУС]</span></td></tr>
-          </tbody>
+        <table class="deals">
+          <thead><tr><th>Инвестор / объект</th><th>Статус</th><th class="n">Сумма сделки, ₽</th><th>Тип инвестора</th><th class="n">Вознаграждение</th><th>Расчёт</th></tr></thead>
+          <tbody id="clients-body"><tr><td colspan="6" class="muted-line">Загружаем…</td></tr></tbody>
         </table>
       </div>
     </section>
 
-    <section class="panel" id="clients">
-      <div class="panel-head">
-        <div>
-          <h2>Мои клиенты</h2>
-          <p class="sub">Закрепите за собой клиента, которому вы показали объект. Если он купит, вы получите вознаграждение.</p>
-        </div>
-        <button type="button" class="btn btn-accent" data-fix-open>Закрепить клиента</button>
+    <section class="panel" id="tab-refs" hidden>
+      <div class="panel-head"><div><h2>Агенты по вашей ссылке</h2><p class="sub">Отправьте коллеге свою ссылку: зарегистрироваться можно только по ней.</p></div></div>
+      <div class="invite-row">
+        <input class="copy-field" id="invite-link" readonly aria-label="Ваша ссылка-приглашение" value="Загружаем…">
+        <button type="button" class="btn btn-accent btn-small" id="invite-copy" disabled>Скопировать</button>
       </div>
-      <ul class="rules">
-        <li>Клиент закрепляется за вами на <b data-fix-days>90</b> дней с момента фиксации.</li>
-        <li>Один клиент (телефон) закрепляется только за одним агентом: кто первый, того и клиент.</li>
-        <li>Фиксацию проверяет менеджер: статус сменится на «Закреплён» или «Отклонён».</li>
-        <li>Вознаграждение: <b data-reward>[РАЗМЕР И УСЛОВИЯ ВОЗНАГРАЖДЕНИЯ]</b></li>
+      <ul class="rules rules-gap">
+        <li>Вы получаете <b>5% разово</b> — от суммы первой сделки приглашённого агента с розничным или оптовым инвестором.</li>
+        <li>Сумма попадает в «К выплате» после подтверждения сделки менеджером.</li>
+        <li>Имена и телефоны инвесторов приглашённого агента вам не показываются.</li>
       </ul>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Клиент</th><th>Телефон</th><th>Объект</th><th>Дата показа</th><th>Статус</th><th>Закреплён до</th><th>Вознаграждение</th></tr></thead>
-          <tbody id="clients-body">
-            <tr><td>[ИМЯ КЛИЕНТА]</td><td>[ТЕЛЕФОН]</td><td>[ОБЪЕКТ]</td><td>[ДАТА]</td><td><span class="status">На проверке</span></td><td>[ДАТА]</td><td>—</td></tr>
-          </tbody>
+        <table class="deals">
+          <thead><tr><th>Реферал</th><th class="n">Сделок</th><th class="n">Первая сделка</th><th class="n">Ваши 5%</th><th>Расчёт</th></tr></thead>
+          <tbody id="refs-body"><tr><td colspan="5" class="muted-line">Загружаем…</td></tr></tbody>
         </table>
       </div>
     </section>
   </main>
 </div>
-  <script src="config.js?v=c671a55d"></script>
-  <script src="app.js?v=ca8fd326"></script>
+  <script src="config.js?v=032fc14b"></script>
+  <script src="objects.js?v=3edce310"></script>
+  <script src="catalog.js?v=28409787"></script>
+  <script src="app.js?v=dd3ce7c6"></script>
 </body>
 </html>

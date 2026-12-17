@@ -9,11 +9,8 @@
   function card(key) {
     var fav = '<button type="button" class="fav on" aria-pressed="true" aria-label="Убрать из избранного">' + HEART + '</button>';
     var o = Object.prototype.hasOwnProperty.call(OBJ, key) ? OBJ[key] : null;
-    if (!o) { // карточка-заглушка из каталога, данных по ней пока нет
-      var n = (key.match(/^plot-(\d+)\.html$/) || [])[1];
-      if (!n) return '';
-      return '<article class="plot" data-key="' + esc(key) + '"><a href="index.html#plots" class="plot-link"><div class="plot-photo"><span class="ph">[ФОТО УЧАСТКА]</span>' + fav +
-        '</div><h3>Участок ' + n + '</h3><div class="plot-meta"><span>Скоро появится на сайте</span></div></a></article>';
+    if (!o) {
+      return ''; // объект снят с публикации
     }
     return '<article class="plot" data-key="' + esc(key) + '"><a href="' + esc(key) + '" class="plot-link">' +
       '<div class="plot-photo" data-photos="' + esc(o.photos.join(',')) + '"><img src="' + esc(o.photos[0]) + '" alt="' + esc(o.name) + '">' + fav + '</div>' +

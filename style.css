@@ -572,3 +572,105 @@ ul.adv { margin: 0; padding-left: 22px; display: flex; flex-direction: column; g
 #no-invite[hidden] { display: none; }
 .invite-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .invite-row .copy-field { flex: 1 1 280px; width: auto; }
+
+/* Кабинет: баланс, клиенты, рефералы */
+.money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.money .stat strong { font-size: 30px; }
+.money .money-main { border-color: var(--accent); }
+.split { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.split div { display: flex; justify-content: space-between; gap: 12px; }
+.split b { color: var(--text); font-weight: 600; white-space: nowrap; }
+button.tab { background: none; border: 0; border-bottom: 2px solid transparent; font-family: inherit; cursor: pointer; }
+button.tab.active { border-bottom-color: var(--accent); }
+.rules-gap { margin-top: 20px; }
+.deal-form { margin-bottom: 28px; }
+.deal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.deal-grid .deal-wide { grid-column: span 2; }
+table.deals td, table.deals th { padding-left: 10px; padding-right: 10px; vertical-align: middle; }
+table.deals .n { text-align: right; white-space: nowrap; }
+table.deals td small { display: block; color: var(--muted); }
+table.deals select, .deal-sum { min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+.deal-sum { width: 120px; text-align: right; }
+table.deals select:disabled, .deal-sum:disabled { opacity: .6; }
+.deal-save { display: block; margin-top: 8px; }
+.deal-save[hidden] { display: none; }
+@media (max-width: 900px) { .money, .deal-grid { grid-template-columns: minmax(0, 1fr); } .deal-grid .deal-wide { grid-column: auto; } }
+
+/* Розничные и оптовые продажи */
+.col[data-mode-box] { display: flex; flex-direction: column; gap: inherit; }
+.col[data-mode-box][hidden], .field[data-only][hidden], #model[hidden] { display: none; }
+.main .col[data-mode-box] { gap: 28px; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 4px; }
+
+/* Финансовая модель: лист всегда светлый, как в шаблоне */
+.sheet { background: #fff; color: #111; border-radius: 12px; padding: 28px; max-width: 860px; margin-top: 16px; }
+.sheet h2 { background: #0d353f; color: #fff; font-size: 20px; text-align: center; padding: 14px 16px; }
+.sheet-who { padding: 10px 0; font-size: 14px; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sheet th { background: #16505f; color: #fff; text-align: left; padding: 8px; }
+.sheet td { border: 1px solid #d8d8d8; padding: 6px 8px; color: #111; }
+.sheet td:first-child { width: 48px; }
+.sheet td:last-child, .sheet th:last-child { text-align: right; white-space: nowrap; }
+.sheet tr.total td { background: #000; border-color: #000; color: #fff; font-weight: 700; }
+.sheet tr.strong td { font-weight: 700; }
+.sheet tr.gap td { height: 14px; padding: 0; }
+.sheet-note { font-size: 12px; color: #555; padding-top: 12px; }
+@media (max-width: 600px) { .sheet { padding: 10px; } .sheet table { font-size: 12px; } .sheet td, .sheet th { padding: 5px 4px; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; }
+  .side, .no-print, .toast { display: none !important; }
+  .app { display: block; min-height: 0; }
+  .main { padding: 0 !important; }
+  .sheet { padding: 0; margin: 0; max-width: none; font-size: 13px; }
+  .sheet, .sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+.doc-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.doc-actions .btn { flex: 1 1 240px; text-align: center; padding: 8px 18px; }
+.sheet-object { display: flex; gap: 16px; padding-top: 14px; }
+.sheet-object img { width: 190px; height: 125px; object-fit: cover; border-radius: 8px; flex: none; }
+.sheet-object strong, .sheet-object span { display: block; }
+.sheet-object span { font-size: 13px; color: #555; }
+.sheet-object p { font-size: 14px; padding-top: 6px; }
+@media (max-width: 600px) { .sheet-object { flex-direction: column; } .sheet-object img { width: 100%; } }
+@media print { .sheet td { padding-top: 4px; padding-bottom: 4px; } .sheet tr.gap td { height: 8px; padding: 0; } }
+@media print {
+  @page { margin: 8mm; }
+  .sheet { font-size: 12px; }
+  .sheet h2 { font-size: 16px; padding: 8px; }
+  .sheet table { font-size: 12px; }
+  .sheet th { padding: 5px 8px; }
+  .sheet td { padding: 2.5px 8px; }
+  .sheet tr.gap td { height: 5px; padding: 0; }
+  .sheet-who { padding: 6px 0; font-size: 12px; }
+  .sheet-object { flex-direction: row; padding-top: 8px; }
+  .sheet-object img { width: 130px; height: 80px; }
+  .sheet-object p { font-size: 12px; padding-top: 2px; }
+  .sheet-note { font-size: 10px; padding-top: 6px; }
+  .main { gap: 0 !important; }
+  #model { margin: 0; }
+}
+
+/* Админка */
+.adm-top { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.adm-row { display: flex; align-items: center; gap: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 10px; }
+.adm-row > img, .adm-noimg { width: 90px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; }
+.adm-noimg { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); }
+.adm-row > div { flex: 1; min-width: 0; }
+.adm-row small { display: block; color: var(--muted); }
+.adm-off { color: var(--accent-hi); }
+.adm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.adm-photos figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-photos img { width: 100%; height: 130px; object-fit: cover; border-radius: 10px; }
+.adm-photos figcaption { font-size: 12px; color: var(--accent-hi); }
+.adm-photos input:not([type]), .adm-photos input[data-k="alt"] { min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; width: 100%; }
+.adm-tools { display: flex; gap: 6px; }
+.adm-tools button { min-width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.adm-item { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.adm-item > .adm-tools { justify-content: flex-end; }
+.adm-proj { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.adm-proj img { width: 140px; height: 90px; object-fit: cover; border-radius: 8px; }
+.adm-upload.busy { opacity: .6; pointer-events: none; }
+.adm-save { position: sticky; bottom: 12px; }
+#tab-objects, #tab-deals, #tab-texts { padding-top: 20px; }

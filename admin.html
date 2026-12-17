@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Управление сайтом — Axiom Crim</title>
+  <script src="gate.js?v=8d79baac"></script>
+  <link rel="stylesheet" href="style.css?v=bfa4f2ab">
+  <script src="theme.js?v=aeb85c1e"></script>
+</head>
+<body data-page="admin">
+<div class="app">
+  <aside class="side">
+    <a href="index.html" class="logo"><span class="logo-mark" aria-hidden="true"></span>Axiom Crim</a>
+    <nav class="menu" aria-label="Основная навигация">
+      <div class="menu-group">
+        <div class="menu-title">РАЗДЕЛЫ</div>
+        <a href="index.html">Участки</a>
+        <a href="admin.html" class="active">Управление</a>
+      </div>
+    </nav>
+    <div class="menu side-user">
+      <div class="menu-group">
+        <a href="cabinet.html">Вернуться в кабинет</a>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+    <div><h1 class="page-title">Управление сайтом</h1></div>
+    <p class="login-error" id="adm-error" role="alert"></p>
+    <div id="adm" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="objects">Участки</button>
+        <button type="button" class="tab" data-tab="deals">Сделки и выплаты</button>
+        <button type="button" class="tab" data-tab="texts">Тексты и контакты</button>
+      </div>
+      <section id="tab-objects"></section>
+      <section id="tab-deals" hidden></section>
+      <section id="tab-texts" hidden></section>
+    </div>
+  </main>
+</div>
+  <script src="config.js?v=032fc14b"></script>
+  <script src="objects.js?v=3edce310"></script>
+  <script src="catalog.js?v=28409787"></script>
+  <script src="app.js?v=dd3ce7c6"></script>
+  <script src="admin.js?v=b8c0c0a0"></script>
+</body>
+</html>

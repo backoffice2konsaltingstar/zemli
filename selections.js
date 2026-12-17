@@ -101,8 +101,7 @@
 
   // кнопка на странице участка
   function initPlotButton() {
-    var key = location.pathname.split('/').pop() || 'plot.html';
-    if (!/\.html$/.test(key)) key += '.html';
+    var key = document.body.dataset.key;
     var row = document.querySelector('.actions2');
     if (!row || !known(key)) return;
     var b = document.createElement('button');

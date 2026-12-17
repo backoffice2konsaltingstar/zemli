@@ -50,102 +50,100 @@
     return d.data;
   }
 
-  /* ---------- каталог на главной ---------- */
+  /* ---------- телефон: поле сразу начинается с +7 ---------- */
 
-  function plotCard(p, i) {
-    var photo = safeUrl(p.photo_url);
-    var inner = photo
-      ? '<img src="' + esc(photo) + '" alt="' + esc(p.name) + '">'
-      : '<svg class="shape" viewBox="0 0 240 140" aria-hidden="true"><polygon points="' + SHAPES[i % 4] +
-        '" fill="rgba(238,242,236,.08)" stroke="#9db8aa" stroke-width="2" stroke-linejoin="round"/></svg>';
-    var tags = [p.category, p.vri].filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
-    return '<article class="plot"><a href="plot.html?id=' + encodeURIComponent(p.id) + '" class="plot-link">' +
-      '<div class="plot-photo">' + inner +
-      (p.badge ? '<span class="badge">' + esc(p.badge) + '</span>' : '') + '</div>' +
-      '<div class="plot-loc">' + esc(dash(p.location)) + '</div>' +
-      '<h3>' + esc(p.name) + '</h3>' +
-      '<div class="plot-meta"><span>' + esc(perSot(p)) + ' за сотку</span><span>' + esc(area(p.area)) + '</span></div>' +
-      '<div class="tags">' + tags + '</div>' +
-      '<div class="price">' + esc(money(p.price)) + '</div></a></article>';
+  function phoneFormat(v) {
+    if (/^\+\d/.test(v) && !/^\+7/.test(v)) return v; // другая страна: не переделываем
+    var d = v.replace(/^\s*\+\s*7/, '').replace(/\D/g, '');
+    if (d.length > 10 && /^[78]/.test(d)) d = d.slice(1); // вставили 8 990… или 7 990…
+    d = d.slice(0, 10);
+    var out = '+7 ' + d.slice(0, 3);
+    if (d.length > 3) out += ' ' + d.slice(3, 6);
+    if (d.length > 6) out += '-' + d.slice(6, 8);
+    if (d.length > 8) out += '-' + d.slice(8);
+    return out;
+  }
+  function phoneFull(v) {
+    var n = String(v).replace(/\D/g, '').length;
+    return /^\s*\+7/.test(v) ? n === 11 : n >= 11 && n <= 15;
+  }
+  function phoneCheck(el) { el.setCustomValidity(phoneFull(el.value) ? '' : 'Введите номер телефона полностью'); }
+  function phoneSetup(el) {
+    if (el.dataset.phone) return;
+    el.dataset.phone = '1';
+    var v = el.value ? phoneFormat(el.value) : '+7 ';
+    if (!el.value) el.defaultValue = v; // чтобы +7 оставалось и после очистки формы
+    el.value = v;
+    phoneCheck(el);
+  }
+  function initPhones() {
+    var sel = 'input[type="tel"]';
+    function scan() { document.querySelectorAll(sel).forEach(phoneSetup); }
+    scan();
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); // поля в окнах
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el.matches || !el.matches(sel)) return;
+      var v = el.value, caret = el.selectionStart, out = phoneFormat(v);
+      if (out !== v) {
+        var atEnd = caret >= v.length, digits = v.slice(0, caret).replace(/\D/g, '').length;
+        el.value = out;
+        if (!atEnd) {
+          var i = 0;
+          while (i < out.length && digits > 0) { if (/\d/.test(out.charAt(i))) digits--; i++; }
+          el.setSelectionRange(Math.max(i, 3), Math.max(i, 3));
+        }
+      }
+      phoneCheck(el);
+    });
+    document.addEventListener('reset', function (e) {
+      setTimeout(function () { e.target.querySelectorAll(sel).forEach(phoneCheck); }, 0);
+    });
   }
 
-  function initCatalog() {
-    var box = document.getElementById('plots-grid') || document.getElementById('plots');
+  /* ---------- админ: ссылка в меню (права всё равно проверяет скрипт таблицы) ---------- */
+
+  function setAdmin(on) { try { if (on) localStorage.setItem('axiom_admin', '1'); else localStorage.removeItem('axiom_admin'); } catch (e) { /* приватный режим */ } }
+  function initAdminLink() {
+    var on = false;
+    try { on = localStorage.getItem('axiom_admin') === '1'; } catch (e) { /* приватный режим */ }
+    var menu = document.querySelector('.side-user .menu-group');
+    if (!on || !menu || menu.querySelector('.admin-link')) return;
+    var a = document.createElement('a');
+    a.href = 'admin.html'; a.className = 'admin-link';
+    a.innerHTML = '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Управление';
+    menu.insertBefore(a, menu.firstChild);
+  }
+
+  /* ---------- розничные и оптовые продажи ---------- */
+
+  var WHOLESALE_PLOT = 'Оптовая покупка: от 10 участков';
+  function initModes() {
+    var btns = document.querySelectorAll('[data-mode]');
     var select = document.querySelector('#request-form select[name="plot"]');
-    var count = document.querySelector('.tab small');
-    get('plots').then(function (plots) {
-      if (box) box.innerHTML = plots.map(plotCard).join('');
-      if (count) count.textContent = plots.length;
-      if (select) select.innerHTML = plots.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
-      var search = document.querySelector('.search input');
-      if (search) search.addEventListener('input', function () {
-        var q = search.value.trim().toLowerCase();
-        box.innerHTML = plots.filter(function (p) { return String(p.name).toLowerCase().indexOf(q) !== -1 || String(p.location).toLowerCase().indexOf(q) !== -1; }).map(plotCard).join('');
+    function set(mode) {
+      btns.forEach(function (b) {
+        var on = b.dataset.mode === mode;
+        b.classList.toggle('active', on); b.setAttribute('aria-selected', on);
       });
-    }).catch(function () { /* оставляем статичную вёрстку */ });
+      document.querySelectorAll('[data-mode-box]').forEach(function (el) { el.hidden = el.dataset.modeBox !== mode; });
+      if (select) {
+        var opt = select.querySelector('[data-wholesale]');
+        if (mode === 'wholesale') {
+          if (!opt) { opt = new Option(WHOLESALE_PLOT); opt.setAttribute('data-wholesale', ''); select.add(opt); }
+          select.value = WHOLESALE_PLOT;
+        } else if (opt) { opt.remove(); }
+      }
+      try { localStorage.setItem('axiom_mode', mode); } catch (e) { /* приватный режим */ }
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.mode); }); });
+    var saved = 'retail';
+    try { saved = localStorage.getItem('axiom_mode') || saved; } catch (e) { /* приватный режим */ }
+    // ссылка на объект или на карту всегда открывает розницу
+    if (saved === 'wholesale' && !location.search && location.hash !== '#map') set('wholesale');
   }
-
-  /* ---------- страница участка ---------- */
-
-  var KV = {
-    'Категория земель': 'category', 'Вид использования': 'vri', 'Форма участка': 'shape', 'Рельеф': 'relief',
-    'Подъезд': 'road', 'Ограждение': 'fence', 'Электричество': 'comm_electric', 'Газ': 'comm_gas',
-    'Водоснабжение': 'comm_water', 'Канализация': 'comm_sewer', 'Оформление': 'contract',
-    'Сумма в договоре': 'contract_sum', 'Адрес': 'address', 'Район': 'district'
-  };
 
   function setText(sel, val) { var el = document.querySelector(sel); if (el) el.textContent = val; }
-  function tagsHtml(list) {
-    var items = list.filter(Boolean);
-    return items.length ? items.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') : '<span class="tag">—</span>';
-  }
-
-  function initPlot() {
-    var id = new URLSearchParams(location.search).get('id');
-    get('plots').then(function (plots) {
-      var i = plots.findIndex(function (p) { return String(p.id) === String(id); });
-      var p = plots[i >= 0 ? i : 0];
-      if (!p) return;
-      document.title = p.name + ' — Axiom Crim';
-      setText('[data-f="name"]', p.name);
-      setText('.crumbs b', p.name);
-      var tags = document.querySelector('[data-f="tags"]');
-      if (tags) tags.innerHTML = tagsHtml([p.category, p.vri]);
-      setText('[data-f="price"]', money(p.price));
-      setText('[data-f="price2"]', money(p.price));
-      setText('[data-f="persot"]', perSot(p));
-      setText('[data-f="persot2"]', perSot(p));
-      setText('[data-f="area"]', area(p.area));
-      setText('[data-f="area2"]', area(p.area));
-      setText('[data-f="cadastral"]', dash(p.cadastral));
-      setText('[data-f="comment"]', dash(p.comment));
-      setText('[data-f="description"]', dash(p.description));
-      setText('[data-f="manager"]', dash(p.manager));
-      setText('[data-f="manager_role"]', dash(p.manager_role));
-      setText('[data-f="avatar"]', p.manager ? String(p.manager).trim().charAt(0).toUpperCase() : '—');
-      setText('[data-f="date"]', p.date ? dateRu(p.date) : '—');
-      var pay = document.querySelector('[data-f="payment"]');
-      if (pay) pay.innerHTML = tagsHtml(String(p.payment || '').split(',').map(function (s) { return s.trim(); }));
-      var docs = document.querySelector('[data-f="docs"]');
-      if (docs) {
-        var u = safeUrl(p.docs_url);
-        if (u) { docs.href = u; docs.target = '_blank'; docs.rel = 'noopener'; docs.textContent = u; } else { docs.removeAttribute('href'); docs.textContent = 'Документы будут добавлены позже'; }
-      }
-      document.querySelectorAll('.kv').forEach(function (kv) {
-        kv.querySelectorAll('div').forEach(function (row) {
-          var dt = row.querySelector('dt'), dd = row.querySelector('dd');
-          if (dt && dd && KV[dt.textContent.trim()]) dd.textContent = dash(p[KV[dt.textContent.trim()]]);
-        });
-      });
-      var photo = safeUrl(p.photo_url), main = document.querySelector('.gallery-main');
-      if (main && photo) { main.innerHTML = '<img src="' + esc(photo) + '" alt="' + esc(p.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:14px">'; }
-      var similar = document.querySelector('.similar');
-      if (similar) similar.innerHTML = plots.filter(function (x) { return x !== p; }).slice(0, 3).map(function (x) {
-        return '<a href="plot.html?id=' + encodeURIComponent(x.id) + '"><div class="sim-photo"></div><div><strong>' + esc(x.name) +
-          '</strong><small>' + esc(money(x.price)) + ' · ' + esc(area(x.area)) + '</small></div></a>';
-      }).join('');
-    }).catch(function () { /* статичные плейсхолдеры остаются */ });
-  }
 
   /* ---------- форма заявки ---------- */
 
@@ -179,7 +177,7 @@
       var btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; err.style.display = 'none';
       post('login', { login: form.login.value, password: form.password.value })
-        .then(function (d) { localStorage.setItem(TOKEN_KEY, d.token); location.href = 'cabinet.html'; })
+        .then(function (d) { localStorage.setItem(TOKEN_KEY, d.token); setAdmin(d.is_admin); location.href = 'cabinet.html'; })
         .catch(function (ex) {
           if (ex.code === 'NEED_VERIFY') { location.href = 'register.html?step=code&email=' + encodeURIComponent(form.login.value.trim()); return; }
           err.textContent = ex.message; err.style.display = 'block'; btn.disabled = false;
@@ -232,7 +230,7 @@
       var f = reg, pass = f.password.value;
       if (!f.name.value.trim()) return show(regErr, 'Укажите имя');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())) return show(regErr, 'Укажите корректный email');
-      if (!/^[+\d][\d\s()\-]{5,}$/.test(f.phone.value.trim())) return show(regErr, 'Укажите телефон');
+      if (!phoneFull(f.phone.value)) return show(regErr, 'Укажите телефон полностью');
       if (pass.length < 8) return show(regErr, 'Пароль должен быть не короче 8 символов');
       if (pass !== f.password2.value) return show(regErr, 'Пароли не совпадают');
       if (!f.consent.checked) return show(regErr, 'Нужно согласие на обработку персональных данных');
@@ -285,28 +283,109 @@
     return d.toISOString().slice(0, 10);
   }
 
+  var STAGES = ['Новый', 'Показ проведён', 'Бронь', 'Сделка', 'Отказ'];
+  var TYPES = [['retail', 'Розничный — 20%'], ['wholesale', 'Оптовый — 10%']];
+  var STATES = { wait: ['Ждёт подтверждения', ''], ok: ['К выплате', 'ok'], paid: ['Выплачено', 'off'] };
+
+  function rub(n) { return nf.format(Math.round(n || 0)) + ' ₽'; }
+  function options(list, cur) {
+    return list.map(function (o) {
+      var v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o;
+      return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>';
+    }).join('');
+  }
+  function stateHtml(st) {
+    var s = STATES[st];
+    return s ? '<span class="status"' + (s[1] ? ' data-tone="' + s[1] + '"' : '') + '>' + s[0] + '</span>' : '—';
+  }
+  function sumValue(v) { return String(v || '').replace(/\s/g, ''); }
+  function checkDeal(stage, sum) {
+    if (sum && !/^\d{1,10}$/.test(sum)) return 'Сумму сделки укажите числом в рублях';
+    if (stage === 'Сделка' && !Number(sum)) return 'Укажите сумму сделки';
+    return '';
+  }
+
   function initCabinet() {
     document.querySelectorAll('a[href="login.html"]').forEach(function (a) {
-      if (/Выйти/.test(a.textContent)) a.addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); });
+      if (/Выйти/.test(a.textContent)) a.addEventListener('click', function () { localStorage.removeItem(TOKEN_KEY); setAdmin(false); });
     });
     var cfg = window.AXIOM || {};
-    var reward = document.querySelector('[data-reward]');
-    if (reward && cfg.AGENT_REWARD) reward.textContent = cfg.AGENT_REWARD;
-    var fixBtn = document.querySelector('[data-fix-open]');
-    if (!API) { if (fixBtn) fixBtn.addEventListener('click', function () { toast('Фиксация заработает после подключения таблицы'); }); return; }
+    var form = document.getElementById('add-client');
+    var errBox = form.querySelector('.login-error');
+    var topErr = document.getElementById('cab-error');
+    var submit = form.querySelector('button[type="submit"]');
+    var body = document.getElementById('clients-body');
+    var data = null, drafts = {};
+
+    form.plot.innerHTML = '<option value="">Выберите</option>' + options((cfg.OBJECTS || []).concat('Другой объект'), '');
+    form.stage.innerHTML = options(STAGES, 'Новый');
+    form.investor_type.innerHTML = options(TYPES, 'retail');
+    form.show_date.max = todayIso();
+
+    var tabs = document.querySelectorAll('[data-tab]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.classList.toggle('active', on); x.setAttribute('aria-selected', on);
+          document.getElementById('tab-' + x.dataset.tab).hidden = !on;
+        });
+      });
+    });
+
+    function fail(text) { topErr.textContent = text; topErr.style.display = 'block'; }
+    function formError(text) { errBox.textContent = text; errBox.style.display = text ? 'block' : 'none'; }
+
+    if (!API) { submit.disabled = true; fail('Кабинет заработает после подключения таблицы.'); return; }
     var token = localStorage.getItem(TOKEN_KEY);
     if (!token) { location.href = 'login.html'; return; }
-    var plots = [];
 
     function logoutIfSession(ex) {
       if (/Сесси/.test(ex.message)) { localStorage.removeItem(TOKEN_KEY); location.href = 'login.html'; return true; }
       return false;
     }
-    function plotName(id) { var p = plots.filter(function (x) { return String(x.id) === String(id); })[0]; return p ? p.name : dash(id); }
+
+    function renderTotals() {
+      var sums = { clients: { ok: 0, wait: 0, paid: 0 }, refs: { ok: 0, wait: 0, paid: 0 } };
+      data.clients.forEach(function (c) { if (c.state) sums.clients[c.state] += Number(c.reward) || 0; });
+      data.referrals.forEach(function (r) { if (r.state) sums.refs[r.state] += Number(r.bonus) || 0; });
+      ['ok', 'wait', 'paid'].forEach(function (k) {
+        document.querySelector('[data-sum="' + k + '"]').textContent = rub(sums.clients[k] + sums.refs[k]);
+        document.querySelector('[data-split="' + k + '"]').innerHTML =
+          '<div>По инвесторам <b>' + rub(sums.clients[k]) + '</b></div><div>По рефералам <b>' + rub(sums.refs[k]) + '</b></div>';
+      });
+    }
+
+    function clientRow(c) {
+      var d = drafts[c.id] || c;
+      var off = c.locked ? ' disabled' : '';
+      var who = [c.client_phone, c.plot].filter(Boolean).join(' · ');
+      var fix = c.status + (c.expires && c.stage !== 'Сделка' && c.status !== 'Освобождён' ? ', до ' + dateRu(c.expires) : '');
+      return '<tr data-id="' + esc(c.id) + '"><td><b>' + esc(dash(c.client_name)) + '</b><small>' + esc(who) + '</small><small>' + esc(fix) + '</small></td>' +
+        '<td><select data-k="stage" aria-label="Статус клиента"' + off + '>' + options(STAGES, d.stage) + '</select></td>' +
+        '<td class="n"><input data-k="deal_sum" class="deal-sum" inputmode="numeric" maxlength="13" aria-label="Сумма сделки" placeholder="—" value="' + esc(d.deal_sum) + '"' + off + '></td>' +
+        '<td><select data-k="investor_type" aria-label="Тип инвестора"' + off + '>' + options(TYPES, d.investor_type) + '</select></td>' +
+        '<td class="n"><b>' + (c.reward ? rub(c.reward) : '—') + '</b></td>' +
+        '<td>' + stateHtml(c.state) + (c.locked ? '' : '<button type="button" class="btn btn-accent btn-small deal-save" data-save' + (drafts[c.id] ? '' : ' hidden') + '>Сохранить</button>') + '</td></tr>';
+    }
+
+    function renderClients() {
+      body.innerHTML = data.clients.length ? data.clients.map(clientRow).join('')
+        : '<tr><td colspan="6" class="muted-line">Инвесторов пока нет. Добавьте первого в форме выше.</td></tr>';
+      document.getElementById('clients-count').textContent = data.clients.length;
+    }
+
+    function renderRefs() {
+      document.getElementById('refs-body').innerHTML = data.referrals.length ? data.referrals.map(function (r) {
+        return '<tr><td><b>' + esc(dash(r.name)) + '</b>' + (r.since ? '<small>с ' + esc(dateRu(r.since)) + '</small>' : '') + '</td><td class="n">' + esc(r.deals) +
+          '</td><td class="n">' + (r.first_sum ? rub(r.first_sum) : '—') + '</td><td class="n"><b>' + (r.bonus ? rub(r.bonus) : '—') +
+          '</b></td><td>' + (r.state ? stateHtml(r.state) : 'Сделок пока нет') + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="muted-line">По вашей ссылке пока никто не зарегистрировался.</td></tr>';
+      document.getElementById('refs-count').textContent = data.referrals.length;
+    }
 
     function renderInvite(me) {
-      var field = document.getElementById('invite-link'), btn = document.getElementById('invite-copy'), count = document.getElementById('invite-count');
-      if (!field) return;
+      var field = document.getElementById('invite-link'), btn = document.getElementById('invite-copy');
       var code = cleanRef(me.profile && me.profile.ref_code);
       if (!code) { field.value = 'Ссылка появится после обновления скрипта таблицы'; return; }
       field.value = new URL('welcome.html?ref=' + code, location.href).href;
@@ -316,75 +395,80 @@
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(field.value).then(function () { toast('Ссылка скопирована'); }, manual);
         else manual();
       };
-      var list = me.invited || [];
-      count.textContent = list.length ? 'Приглашено вами: ' + list.length + ' — ' + list.join(', ') : 'По вашей ссылке пока никто не зарегистрировался.';
     }
 
     function render(me) {
-      renderInvite(me);
       setText('#user-name', dash(me.profile.name));
-      var stats = document.querySelectorAll('.stat strong');
-      if (stats[0]) stats[0].textContent = dash(me.profile.status);
-      if (stats[1]) stats[1].textContent = me.profile.plot_id ? plotName(me.profile.plot_id) : '—';
-      if (stats[2]) stats[2].textContent = dash(me.profile.manager);
-      document.getElementById('requests-body').innerHTML = me.requests.length ? me.requests.map(function (r) {
-        return '<tr><td>' + esc(dateRu(r.date)) + '</td><td>' + esc(plotName(r.plot_id)) + '</td><td>' + esc(money(r.amount)) +
-          '</td><td>' + statusHtml(r.status) + '</td></tr>';
-      }).join('') : '<tr><td colspan="4" style="color:var(--muted)">Заявок пока нет. Оставьте заявку на главной странице.</td></tr>';
-      var days = document.querySelector('[data-fix-days]');
-      if (days && me.fix_days) days.textContent = me.fix_days;
-      var cl = me.clients || [];
-      document.getElementById('clients-body').innerHTML = cl.length ? cl.map(function (c) {
-        var rw = c.reward ? money(c.reward) + (c.reward_status ? ' · ' + c.reward_status : '') : (c.reward_status || '—');
-        return '<tr><td>' + esc(dash(c.client_name)) + '</td><td>' + esc(dash(c.client_phone)) + '</td><td>' + esc(dash(c.plot)) +
-          '</td><td>' + esc(c.show_date ? dateRu(c.show_date) : '—') + '</td><td>' + statusHtml(c.status) +
-          '</td><td>' + esc(c.expires ? dateRu(c.expires) : '—') + '</td><td>' + esc(rw) + '</td></tr>';
-      }).join('') : '<tr><td colspan="7" style="color:var(--muted)">Закреплённых клиентов пока нет. Нажмите «Закрепить клиента».</td></tr>';
+      setAdmin(me.is_admin); initAdminLink();
+      renderInvite(me);
+      document.querySelector('[data-fix-days]').textContent = me.fix_days || 90;
+      // старый скрипт таблицы не знает сделок: не показываем нули вместо настоящих сумм
+      if (!me.referrals) {
+        submit.disabled = true;
+        body.innerHTML = document.getElementById('refs-body').innerHTML = '';
+        fail('Кабинет обновляется: сделки и выплаты появятся после обновления скрипта таблицы.');
+        return;
+      }
+      data = me;
+      renderClients(); renderRefs(); renderTotals();
     }
 
     function load() {
-      return post('me', { token: token }).then(render).catch(function (ex) { if (!logoutIfSession(ex)) toast(ex.message); });
+      return post('me', { token: token }).then(render).catch(function (ex) { if (!logoutIfSession(ex)) fail(ex.message); });
     }
+    load();
 
-    get('plots').then(function (p) { plots = p || []; }).catch(function () {}).then(load);
-
-    function openFix() {
-      var objs = (cfg.OBJECTS || []).map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
-      var m = openModal('<h2>Закрепить клиента</h2>' +
-        '<form class="fix-form" novalidate>' +
-        '<div class="login-error" role="alert"></div>' +
-        '<label class="field">Имя клиента<input name="client_name" maxlength="80" autocomplete="off" required></label>' +
-        '<label class="field">Телефон клиента<input name="client_phone" type="tel" maxlength="30" placeholder="+7" autocomplete="off" required></label>' +
-        '<div class="row2"><label class="field">Объект<select name="plot" required><option value="">Выберите</option>' + objs +
-        '<option>Другой объект (укажу в комментарии)</option></select></label>' +
-        '<label class="field">Дата показа<input name="show_date" type="date" required max="' + todayIso() + '" value="' + todayIso() + '"></label></div>' +
-        '<label class="field">Комментарий<textarea name="comment" maxlength="300" placeholder="Что смотрел клиент, его пожелания"></textarea></label>' +
-        '<label class="check"><input type="checkbox" name="consent"><span>Клиент согласен на передачу своих данных Axiom Crim для связи по объекту</span></label>' +
-        '<button type="submit" class="btn btn-accent">Закрепить</button>' +
-        '</form>');
-      var f = m.querySelector('form'), err = f.querySelector('.login-error');
-      function bad(t) { err.textContent = t; err.style.display = 'block'; }
-      f.client_name.focus();
-      f.addEventListener('submit', function (e) {
-        e.preventDefault(); err.style.display = 'none';
-        if (!f.client_name.value.trim()) return bad('Укажите имя клиента');
-        if (f.client_phone.value.replace(/\D/g, '').length < 10) return bad('Укажите телефон клиента полностью');
-        if (!f.plot.value) return bad('Выберите объект');
-        if (!f.show_date.value) return bad('Укажите дату показа');
-        if (!f.consent.checked) return bad('Подтвердите согласие клиента на передачу данных');
-        var btn = f.querySelector('button[type="submit"]');
-        btn.disabled = true; btn.textContent = 'Закрепляем…';
-        post('fix_client', { token: token, client_name: f.client_name.value, client_phone: f.client_phone.value, plot: f.plot.value,
-          show_date: f.show_date.value, comment: f.comment.value, consent: true })
-          .then(function (d) {
-            closeModal();
-            toast('Клиент закреплён до ' + dateRu(d.expires) + '. Ждите подтверждения менеджера');
-            load();
-          })
-          .catch(function (ex) { if (!logoutIfSession(ex)) { bad(ex.message); btn.disabled = false; btn.textContent = 'Закрепить'; } });
-      });
+    // правки в строке копятся до «Сохранить»
+    function onEdit(e) {
+      var k = e.target.dataset.k;
+      if (!k) return;
+      var tr = e.target.closest('tr'), id = tr.dataset.id;
+      var c = data.clients.filter(function (x) { return String(x.id) === id; })[0];
+      drafts[id] = drafts[id] || { stage: c.stage, deal_sum: c.deal_sum, investor_type: c.investor_type };
+      drafts[id][k] = e.target.value;
+      tr.querySelector('[data-save]').hidden = false;
     }
-    if (fixBtn) fixBtn.addEventListener('click', openFix);
+    body.addEventListener('input', onEdit);
+    body.addEventListener('change', onEdit);
+    body.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-save]');
+      if (!btn) return;
+      var id = btn.closest('tr').dataset.id, d = drafts[id];
+      if (!d) return;
+      var sum = sumValue(d.deal_sum), bad = checkDeal(d.stage, sum);
+      if (bad) return toast(bad);
+      btn.disabled = true; btn.textContent = 'Сохраняем…';
+      post('update_deal', { token: token, id: id, stage: d.stage, deal_sum: sum, investor_type: d.investor_type })
+        .then(function (row) {
+          delete drafts[id];
+          data.clients = data.clients.map(function (x) { return String(x.id) === id ? row : x; });
+          renderClients(); renderTotals();
+          toast('Сохранено');
+        })
+        .catch(function (ex) { if (!logoutIfSession(ex)) { toast(ex.message); btn.disabled = false; btn.textContent = 'Сохранить'; } });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); formError('');
+      var sum = sumValue(form.deal_sum.value);
+      if (!form.client_name.value.trim()) return formError('Укажите имя инвестора');
+      if (!phoneFull(form.client_phone.value)) return formError('Укажите телефон инвестора полностью');
+      if (!form.plot.value) return formError('Выберите объект');
+      var bad = checkDeal(form.stage.value, sum);
+      if (bad) return formError(bad);
+      if (!form.consent.checked) return formError('Подтвердите согласие инвестора на передачу данных');
+      submit.disabled = true; submit.textContent = 'Добавляем…';
+      post('fix_client', { token: token, client_name: form.client_name.value, client_phone: form.client_phone.value, plot: form.plot.value,
+        stage: form.stage.value, deal_sum: sum, investor_type: form.investor_type.value, show_date: form.show_date.value,
+        comment: form.comment.value, consent: true })
+        .then(function (d) {
+          form.reset();
+          toast('Инвестор закреплён до ' + dateRu(d.expires) + '. Ждите подтверждения менеджера');
+          return load();
+        })
+        .catch(function (ex) { if (!logoutIfSession(ex)) formError(ex.message); })
+        .then(function () { submit.disabled = false; submit.textContent = 'Добавить инвестора'; });
+    });
   }
 
   /* ---------- галерея фото ---------- */
@@ -462,7 +546,12 @@
     try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) { /* приватный режим */ }
     return i === -1;
   }
-  function pageKey(href) { return String(href || '').split('#')[0].split('?')[0].split('/').pop() || 'plot.html'; }
+  // ключ участка для избранного и подборок: «plot-2.html» или «object.html?id=…»
+  function pageKey(href) {
+    var parts = String(href || '').split('#')[0].split('?');
+    var name = parts[0].split('/').pop() || 'plot.html';
+    return name === 'object.html' ? name + '?' + (parts[1] || '') : name;
+  }
   function cardKey(card) { var a = card.querySelector('.plot-link'); return a ? pageKey(a.getAttribute('href')) : ''; }
 
   function paintFavs() {
@@ -649,16 +738,16 @@
     }
     var name = c.manager || '[ИМЯ МЕНЕДЖЕРА]';
     return '<h2>Контакты</h2>' +
-      '<div class="seller"><div class="avatar">' + esc(c.manager ? c.manager.trim().charAt(0).toUpperCase() : 'ИМ') + '</div><div><strong>' + esc(name) +
+      '<div class="seller"><div class="avatar">' + (c.photo ? '<img src="' + esc(c.photo) + '" alt="">' : esc(String(c.manager || 'ИМ').trim().charAt(0).toUpperCase())) + '</div><div><strong>' + esc(name) +
       '</strong><small>' + esc(c.role || (c.manager ? '' : '[ДОЛЖНОСТЬ]')) + '</small></div></div>' +
       '<ul class="contact-list">' + rows.join('') + '</ul>' +
       '<a href="' + esc(requestHref()) + '" class="btn btn-accent btn-block">Оставить заявку</a>';
   }
 
-  function requestHref() { return 'index.html?plot=' + encodeURIComponent(pageKey(location.pathname)) + '#request'; }
+  function requestHref() { return 'index.html?plot=' + encodeURIComponent(document.body.dataset.key || '') + '#request'; }
 
   function initPlotUi() {
-    var key = pageKey(location.pathname);
+    var key = document.body.dataset.key || pageKey(location.pathname);
     document.querySelectorAll('[data-request]').forEach(function (a) { a.href = requestHref(); });
     document.querySelectorAll('[data-contacts]').forEach(function (b) { b.addEventListener('click', function () { openModal(contactsHtml(), 'modal-sm'); }); });
 
@@ -724,16 +813,14 @@
   /* ---------- запуск ---------- */
 
   if (page === 'plot') { initGallery(); initPlotUi(); }
-  if (page === 'home') { initHomeUi(); initRequestForm(); }
+  if (page === 'home') { initHomeUi(); initRequestForm(); initModes(); }
   if (page === 'login') initLogin();
   if (page === 'register') initRegister();
   // общее для selections.js
   window.AxiomUI = { favs: favs, toggleFav: toggleFav, esc: esc, openModal: openModal, closeModal: closeModal, toast: toast, initCardSliders: initCardSliders };
 
+  initAdminLink();
   if (!API) return;
-  // Каталог на главной статичный: карточки и страницы объектов собраны вручную и богаче листа plots.
-  // Чтобы снова брать каталог из таблицы, верните здесь вызов initCatalog().
-  // Страница объекта берёт данные из таблицы только по ссылке с ?id=, иначе остаётся статичной.
-  if (page === 'plot' && new URLSearchParams(location.search).get('id')) initPlot();
+  initPhones();
   if (page === 'cabinet') initCabinet();
 })();

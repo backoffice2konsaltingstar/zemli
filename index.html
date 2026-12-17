@@ -6,7 +6,7 @@
   <title>Axiom Crim — земельные участки</title>
   <meta name="description" content="Земельные участки 6 соток у моря на западном берегу Крыма. Четыре локации, от 1 600 000 ₽, рассрочка 12 месяцев.">
   <script src="gate.js?v=8d79baac"></script>
-  <link rel="stylesheet" href="style.css?v=8f0cc525">
+  <link rel="stylesheet" href="style.css?v=bfa4f2ab">
   <script src="theme.js?v=aeb85c1e"></script>
   <script src="client-mode.js?v=547f59ae"></script>
 </head>
@@ -32,16 +32,21 @@
   </aside>
 
   <main class="main">
-    <div class="tabs">
-      <a href="index.html" class="tab active">Участки<small>4</small></a>
+    <div class="tabs" role="tablist" aria-label="Режим продаж">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-mode="retail">Розничные продажи<small>4</small></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-mode="wholesale">Оптовые продажи</button>
     </div>
 
+    <div class="col" data-mode-box="retail">
     <section class="intro">
       <div>
-        <h1>Земельные участки в продаже</h1>
-        <p>Участки 6 соток у моря на западном берегу Крыма: четыре локации, от 1,6 млн ₽, рассрочка на 12 месяцев без первого взноса.</p>
+        <h1 data-edit="home_title">Земельные участки в продаже</h1>
+        <p data-edit="home_lead">Участки 6 соток у моря на западном берегу Крыма: четыре локации, от 1,6 млн ₽, рассрочка на 12 месяцев без первого взноса.</p>
       </div>
-      <a href="#request" class="btn btn-accent">Оставить заявку</a>
+      <div class="intro-actions">
+        <a href="invest.html?type=retail" class="btn btn-line">Финансовая модель</a>
+        <a href="#request" class="btn btn-accent">Оставить заявку</a>
+      </div>
     </section>
 
     <div class="toolbar">
@@ -64,59 +69,29 @@
     </form>
 
     <section id="plots" class="catalog" aria-label="Участки в продаже">
-      <article class="plot" data-price="1600000" data-area="6" data-map="https://yandex.ru/maps/?pt=33.398987,45.265582&amp;z=15&amp;l=sat%2Cskl" data-address="Пригород Евпатории, у трассы «Таврида», Крым">
-        <a href="plot-2.html" class="plot-link">
-          <div class="plot-photo" data-photos="img/l1/ev_columns.jpg,img/l1/l1_beach.jpg,img/l1/l1_embank.jpg,img/l1/track_aerial.jpg,img/l1/ss_tour.jpg">
-            <img src="img/l1/ev_columns.jpg" alt="Евпатория">
-            <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-          </div>
-          <div class="plot-loc">Западный берег Крыма · Евпатория</div>
-          <h3>Золотые берега — Город Евпатория</h3>
-          <div class="plot-meta"><span>Участок 6 соток</span><span>8 минут до центра и городских пляжей</span></div>
-          <div class="tags"><span class="tag">ЛПХ</span><span class="tag">Рассрочка 12 мес.</span></div>
-          <div class="price">от 1 600 000 ₽</div>
-        </a>
-      </article>
-      <article class="plot" data-price="1900000" data-area="6" data-map="https://yandex.ru/maps/?pt=33.089601,45.394626&amp;z=15&amp;l=sat%2Cskl" data-address="Берег озера Донузлав, Крым">
-        <a href="plot.html" class="plot-link">
-          <div class="plot-photo" data-photos="img/l2/l2_maldives.jpg,img/l2/bel.jpg,img/l2/dz3.jpg,img/l2/l2_aerial.jpg,img/l2/oys2.jpg">
-            <img src="img/l2/l2_maldives.jpg" alt="Побережье «Крымских Мальдив»">
-            <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-          </div>
-          <div class="plot-loc">Западный берег Крыма · озеро Донузлав</div>
-          <h3>Золотые берега — Крымские Мальдивы</h3>
-          <div class="plot-meta"><span>Участок 6 соток</span><span>Морская вода от 200 м</span></div>
-          <div class="tags"><span class="tag">ЛПХ</span><span class="tag">Рассрочка 12 мес.</span></div>
-          <div class="price">от 1 900 000 ₽</div>
-        </a>
-      </article>
-      <article class="plot" data-price="3200000" data-area="6" data-map="https://yandex.ru/maps/?pt=33.115126,45.248031&amp;z=15&amp;l=sat%2Cskl" data-address="У села Штормовое, Крым">
-        <a href="plot-3.html" class="plot-link">
-          <div class="plot-photo" data-photos="img/l3/girl_beach.jpg,img/l3/baza1.jpg,img/l3/mud.jpg,img/l3/kite.jpg,img/l3/white_beach.jpg">
-            <img src="img/l3/girl_beach.jpg" alt="Пляж Западного берега">
-            <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-          </div>
-          <div class="plot-loc">Западный берег Крыма · Штормовое</div>
-          <h3>Золотые берега — Золотые пески</h3>
-          <div class="plot-meta"><span>Участок 6 соток</span><span>Около 1 км до моря, рядом целебные грязи парка «Ойбурский»</span></div>
-          <div class="tags"><span class="tag">ЛПХ</span><span class="tag">Рассрочка 12 мес.</span></div>
-          <div class="price">от 3 200 000 ₽</div>
-        </a>
-      </article>
-      <article class="plot" data-price="2600000" data-area="6" data-map="https://yandex.ru/maps/?pt=33.102211,45.28107&amp;z=15&amp;l=sat%2Cskl" data-address="У села Штормовое, Крым">
-        <a href="plot-4.html" class="plot-link">
-          <div class="plot-photo" data-photos="img/l4/sup.jpg,img/l4/sunset.jpg,img/l4/steps.jpg,img/l4/l3_beach2.jpg,img/l4/l3_beach.jpg">
-            <img src="img/l4/sup.jpg" alt="Море в пешей доступности">
-            <button type="button" class="fav" aria-label="Добавить в избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-          </div>
-          <div class="plot-loc">Западный берег Крыма · Штормовое</div>
-          <h3>Золотые берега — Новая Евпатория</h3>
-          <div class="plot-meta"><span>Участок 6 соток</span><span>Море в пешей доступности</span></div>
-          <div class="tags"><span class="tag">ЛПХ</span><span class="tag">Рассрочка 12 мес.</span></div>
-          <div class="price">от 2 600 000 ₽</div>
-        </a>
-      </article>
     </section>
+
+    </div>
+
+    <div class="col" data-mode-box="wholesale" hidden>
+      <section class="intro">
+        <div>
+          <h1 data-edit="whole_title">Земельные массивы для оптовых инвесторов</h1>
+          <p data-edit="whole_lead">Покупка от 10 участков по 6 соток, подготовленных к продаже. Продажу в розницу берёт на себя наш отдел продаж.</p>
+        </div>
+        <div class="intro-actions">
+          <a href="invest.html?type=wholesale" class="btn btn-line">Финансовая модель</a>
+          <a href="#request" class="btn btn-accent">Оставить заявку</a>
+        </div>
+      </section>
+      <div class="summary">
+        <div class="stat"><span>Участок 6 соток в массиве</span><strong>500 000 ₽</strong></div>
+        <div class="stat"><span>Минимальный вход: 10 участков</span><strong>5 000 000 ₽</strong></div>
+        <div class="stat"><span>Цена продажи в розницу (прогноз)</span><strong>1 800 000 ₽</strong></div>
+        <div class="stat"><span>Срок в базовом сценарии</span><strong>12 месяцев</strong></div>
+      </div>
+      <p class="muted-line">Это прогноз, а не гарантия дохода. Расходы и налоги — в финансовой модели.</p>
+    </div>
 
     <section id="request" class="request">
       <div class="request-text">
@@ -127,7 +102,7 @@
         <label class="field">Имя<input type="text" name="name" autocomplete="name" required></label>
         <label class="field">Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7" required></label>
         <label class="field">Участок
-          <select name="plot"><option value="Золотые берега — Город Евпатория" data-page="plot-2.html">Золотые берега — Город Евпатория</option><option value="Золотые берега — Крымские Мальдивы" data-page="plot.html">Золотые берега — Крымские Мальдивы</option><option value="Золотые берега — Золотые пески" data-page="plot-3.html">Золотые берега — Золотые пески</option><option value="Золотые берега — Новая Евпатория" data-page="plot-4.html">Золотые берега — Новая Евпатория</option></select>
+          <select name="plot"></select>
         </label>
         <button type="submit" class="btn btn-accent">Отправить заявку</button>
       </form>
@@ -135,13 +110,14 @@
 
     <footer class="footer">
       <span>Axiom Crim</span>
-      <span class="seller">Отдел продаж «Золотые берега»: <a class="link-u" href="https://t.me/zolotie_berega1" target="_blank" rel="noopener">Telegram</a></span>
+      <span class="seller"><span data-edit="manager_role">Отдел продаж «Золотые берега»</span>: <a class="link-u" data-edit-href="manager_telegram" href="https://t.me/zolotie_berega1" target="_blank" rel="noopener">Telegram</a></span>
     </footer>
   </main>
 </div>
-  <script src="config.js?v=c671a55d"></script>
-  <script src="app.js?v=ca8fd326"></script>
-  <script src="objects.js?v=c04c5cd7"></script>
-  <script src="selections.js?v=ca5a6055"></script>
+  <script src="config.js?v=032fc14b"></script>
+  <script src="objects.js?v=3edce310"></script>
+  <script src="catalog.js?v=28409787"></script>
+  <script src="app.js?v=dd3ce7c6"></script>
+  <script src="selections.js?v=7c30c29a"></script>
 </body>
 </html>
