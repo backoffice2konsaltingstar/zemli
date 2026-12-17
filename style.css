@@ -97,7 +97,6 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
 /* Вход */
 .auth { min-height: 100vh; display: flex; flex-wrap: wrap; }
 .auth-side { flex: 1 1 420px; background: var(--side); border-right: 1px solid var(--line); padding: 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
-.auth-side svg.plan { width: 100%; max-width: 420px; height: auto; }
 .auth-side p { font-family: 'Literata', Georgia, serif; font-size: 28px; line-height: 1.25; max-width: 380px; }
 .auth-main { flex: 1 1 480px; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
 .auth-box { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 22px; }
@@ -471,7 +470,6 @@ a.map-thumb:hover { background: rgba(201,165,92,.1); }
 [data-theme="light"] .login-error { background: #fbe6e0; color: #8a2a14; }
 [data-theme="light"] .login-ok { background: #e4f3e8; color: #1d5a2f; border-color: #b7dcc2; }
 [data-theme="light"] .dropdown { box-shadow: 0 16px 40px rgba(40,34,20,.16); }
-[data-theme="light"] .auth-side svg.plan polygon { fill: #ece5d3; stroke: #8a6a20; }
 
 /* на узком экране форма заявки не выезжает за край */
 @media (max-width: 900px) { .form { flex-basis: 100%; min-width: 0; } .form input, .form select { width: 100%; min-width: 0; } .request-text { flex-basis: 100%; } }
@@ -674,3 +672,13 @@ table.deals select:disabled, .deal-sum:disabled { opacity: .6; }
 .adm-upload.busy { opacity: .6; pointer-events: none; }
 .adm-save { position: sticky; bottom: 12px; }
 #tab-objects, #tab-deals, #tab-texts { padding-top: 20px; }
+
+/* страницы входа и регистрации: фото вместо схемы, текст поверх него всегда светлый */
+.auth-side { background: linear-gradient(180deg, rgba(8,18,14,.72) 0%, rgba(8,18,14,.05) 32%, rgba(8,18,14,.12) 58%, rgba(8,18,14,.88) 100%), url('img/l2/l2_aerial.jpg') center / cover no-repeat; color: #f4efe2; min-height: 100vh; }
+.auth-side .logo { color: #f4efe2; }
+.auth-side .logo-mark { background: #d9b874; }
+.auth-hero { text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+.auth-hero span { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 600; color: #e6c47e; }
+.auth-side .auth-hero p { max-width: 560px; font-size: clamp(30px, 3.2vw, 46px); font-weight: 700; line-height: 1.12; letter-spacing: -.015em; }
+.auth-hero b { display: block; color: #e6c47e; }
+@media (max-width: 900px) { .auth-side { min-height: 320px; } }
