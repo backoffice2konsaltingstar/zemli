@@ -317,7 +317,17 @@
     var body = document.getElementById('clients-body');
     var data = null, drafts = {};
 
-    form.plot.innerHTML = '<option value="">Выберите</option>' + options((cfg.OBJECTS || []).concat('Другой объект'), '');
+    // объектов может быть несколько: храним одной строкой через «; »
+    function plotList(v) { return String(v || '').split('; ').filter(Boolean); }
+    function plotChecks(selected) {
+      var names = (cfg.OBJECTS || []).concat('Другой объект');
+      selected.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); });   // снятые с сайта не теряем
+      return names.map(function (n) {
+        return '<label class="check"><input type="checkbox" data-plot value="' + esc(n) + '"' + (selected.indexOf(n) !== -1 ? ' checked' : '') + '><span>' + esc(n) + '</span></label>';
+      }).join('');
+    }
+    function picked(box) { return Array.prototype.map.call(box.querySelectorAll('[data-plot]:checked'), function (c) { return c.value; }).join('; '); }
+    document.getElementById('plot-pick').innerHTML = plotChecks([]);
     form.stage.innerHTML = options(STAGES, 'Новый');
     form.investor_type.innerHTML = options(TYPES, 'retail');
     form.show_date.max = todayIso();
@@ -352,26 +362,28 @@
       ['ok', 'wait', 'paid'].forEach(function (k) {
         document.querySelector('[data-sum="' + k + '"]').textContent = rub(sums.clients[k] + sums.refs[k]);
         document.querySelector('[data-split="' + k + '"]').innerHTML =
-          '<div>По инвесторам <b>' + rub(sums.clients[k]) + '</b></div><div>По рефералам <b>' + rub(sums.refs[k]) + '</b></div>';
+          '<div>По клиентам <b>' + rub(sums.clients[k]) + '</b></div><div>По рефералам <b>' + rub(sums.refs[k]) + '</b></div>';
       });
     }
 
     function clientRow(c) {
       var d = drafts[c.id] || c;
       var off = c.locked ? ' disabled' : '';
-      var who = [c.client_phone, c.plot].filter(Boolean).join(' · ');
+      var who = c.client_phone || '';
+      var plots = plotList(c.plot).map(function (n) { return '<small>• ' + esc(n) + '</small>'; }).join('');
       var fix = c.status + (c.expires && c.stage !== 'Сделка' && c.status !== 'Освобождён' ? ', до ' + dateRu(c.expires) : '');
-      return '<tr data-id="' + esc(c.id) + '"><td><b>' + esc(dash(c.client_name)) + '</b><small>' + esc(who) + '</small><small>' + esc(fix) + '</small></td>' +
+      return '<tr data-id="' + esc(c.id) + '"><td><b>' + esc(dash(c.client_name)) + '</b><small>' + esc(who) + '</small>' + plots + '<small>' + esc(fix) + '</small>' +
+        (c.locked ? '' : '<button type="button" class="link-u obj-edit" data-objects>Изменить объекты</button>') + '</td>' +
         '<td><select data-k="stage" aria-label="Статус клиента"' + off + '>' + options(STAGES, d.stage) + '</select></td>' +
         '<td class="n"><input data-k="deal_sum" class="deal-sum" inputmode="numeric" maxlength="13" aria-label="Сумма сделки" placeholder="—" value="' + esc(d.deal_sum) + '"' + off + '></td>' +
-        '<td><select data-k="investor_type" aria-label="Тип инвестора"' + off + '>' + options(TYPES, d.investor_type) + '</select></td>' +
+        '<td><select data-k="investor_type" aria-label="Тип клиента"' + off + '>' + options(TYPES, d.investor_type) + '</select></td>' +
         '<td class="n"><b>' + (c.reward ? rub(c.reward) : '—') + '</b></td>' +
         '<td>' + stateHtml(c.state) + (c.locked ? '' : '<button type="button" class="btn btn-accent btn-small deal-save" data-save' + (drafts[c.id] ? '' : ' hidden') + '>Сохранить</button>') + '</td></tr>';
     }
 
     function renderClients() {
       body.innerHTML = data.clients.length ? data.clients.map(clientRow).join('')
-        : '<tr><td colspan="6" class="muted-line">Инвесторов пока нет. Добавьте первого в форме выше.</td></tr>';
+        : '<tr><td colspan="6" class="muted-line">Клиентов пока нет. Добавьте первого в форме выше.</td></tr>';
       document.getElementById('clients-count').textContent = data.clients.length;
     }
 
@@ -430,7 +442,28 @@
     }
     body.addEventListener('input', onEdit);
     body.addEventListener('change', onEdit);
+    function editObjects(id) {
+      var c = data.clients.filter(function (x) { return String(x.id) === id; })[0];
+      var m = openModal('<h2>Объекты клиента</h2><p class="muted-line">' + esc(c.client_name) + '</p><form class="fix-form"><div class="obj-list">' + plotChecks(plotList(c.plot)) +
+        '</div><button type="submit" class="btn btn-accent">Сохранить</button></form>', 'modal-sm');
+      var f = m.querySelector('form');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var plot = picked(f), btn = f.querySelector('[type="submit"]');
+        if (!plot) return toast('Отметьте хотя бы один объект');
+        btn.disabled = true;
+        post('update_deal', { token: token, id: id, stage: c.stage, deal_sum: sumValue(c.deal_sum), investor_type: c.investor_type, plot: plot })
+          .then(function (row) {
+            data.clients = data.clients.map(function (x) { return String(x.id) === id ? row : x; });
+            closeModal(); renderClients(); renderTotals();
+            toast(row.plot === plot ? 'Сохранено' : 'Объекты не сохранились: обновите скрипт таблицы');
+          })
+          .catch(function (ex) { if (!logoutIfSession(ex)) { toast(ex.message); btn.disabled = false; } });
+      });
+    }
     body.addEventListener('click', function (e) {
+      var obj = e.target.closest('[data-objects]');
+      if (obj) return editObjects(obj.closest('tr').dataset.id);
       var btn = e.target.closest('[data-save]');
       if (!btn) return;
       var id = btn.closest('tr').dataset.id, d = drafts[id];
@@ -451,23 +484,24 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault(); formError('');
       var sum = sumValue(form.deal_sum.value);
-      if (!form.client_name.value.trim()) return formError('Укажите имя инвестора');
-      if (!phoneFull(form.client_phone.value)) return formError('Укажите телефон инвестора полностью');
-      if (!form.plot.value) return formError('Выберите объект');
+      if (!form.client_name.value.trim()) return formError('Укажите имя клиента');
+      if (!phoneFull(form.client_phone.value)) return formError('Укажите телефон клиента полностью');
+      var plot = picked(form);
+      if (!plot) return formError('Отметьте хотя бы один объект');
       var bad = checkDeal(form.stage.value, sum);
       if (bad) return formError(bad);
-      if (!form.consent.checked) return formError('Подтвердите согласие инвестора на передачу данных');
+      if (!form.consent.checked) return formError('Подтвердите согласие клиента на передачу данных');
       submit.disabled = true; submit.textContent = 'Добавляем…';
-      post('fix_client', { token: token, client_name: form.client_name.value, client_phone: form.client_phone.value, plot: form.plot.value,
+      post('fix_client', { token: token, client_name: form.client_name.value, client_phone: form.client_phone.value, plot: plot,
         stage: form.stage.value, deal_sum: sum, investor_type: form.investor_type.value, show_date: form.show_date.value,
         comment: form.comment.value, consent: true })
         .then(function (d) {
           form.reset();
-          toast('Инвестор закреплён до ' + dateRu(d.expires) + '. Ждите подтверждения менеджера');
+          toast('Клиент закреплён до ' + dateRu(d.expires) + '. Ждите подтверждения менеджера');
           return load();
         })
         .catch(function (ex) { if (!logoutIfSession(ex)) formError(ex.message); })
-        .then(function () { submit.disabled = false; submit.textContent = 'Добавить инвестора'; });
+        .then(function () { submit.disabled = false; submit.textContent = 'Добавить клиента'; });
     });
   }
 

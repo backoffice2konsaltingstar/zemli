@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Axiom Crim — личный кабинет</title>
   <script src="gate.js?v=8d79baac"></script>
-  <link rel="stylesheet" href="style.css?v=c42fafce">
+  <link rel="stylesheet" href="style.css?v=cbebdd81">
   <script src="theme.js?v=aeb85c1e"></script>
   <script src="client-mode.js?v=547f59ae"></script>
 </head>
@@ -41,35 +41,35 @@
     </div>
 
     <div class="tabs" role="tablist">
-      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="clients">Мои инвесторы <small id="clients-count"></small></button>
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="clients">Мои клиенты <small id="clients-count"></small></button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="refs">Мои рефералы <small id="refs-count"></small></button>
     </div>
 
     <section class="panel" id="tab-clients">
-      <div class="panel-head"><div><h2>Добавить инвестора</h2><p class="sub">Вознаграждение считается само: 20% за розничного инвестора (1–2 участка), 10% за оптового (от 10 участков).</p></div></div>
+      <div class="panel-head"><div><h2>Добавить клиента</h2><p class="sub">Вознаграждение считается само: 20% за розничного клиента (1–2 участка), 10% за оптового (от 10 участков).</p></div></div>
       <ul class="rules">
-        <li>Один инвестор (телефон) закрепляется только за одним агентом: кто первый, того и инвестор.</li>
-        <li>Инвестор закреплён за вами <b data-fix-days>90</b> дней. Без сделки по истечении срока номер освобождается; статус «Отказ» освобождает его сразу.</li>
+        <li>Один клиент (телефон) закрепляется только за одним агентом: кто первый, того и клиент.</li>
+        <li>Клиент закреплён за вами <b data-fix-days>90</b> дней. Без сделки по истечении срока номер освобождается; статус «Отказ» освобождает его сразу.</li>
         <li>Статус и сумму сделки вы указываете сами. В «К выплате» сумма попадает после подтверждения менеджером, после этого запись изменить нельзя.</li>
       </ul>
       <form class="deal-form fix-form" id="add-client" novalidate>
         <div class="login-error" role="alert"></div>
         <div class="deal-grid">
-          <label class="field">Имя инвестора<input name="client_name" maxlength="80" autocomplete="off"></label>
-          <label class="field">Телефон инвестора<input name="client_phone" type="tel" maxlength="30" autocomplete="off"></label>
-          <label class="field">Объект<select name="plot"></select></label>
+          <label class="field">Имя клиента<input name="client_name" maxlength="80" autocomplete="off"></label>
+          <label class="field">Телефон клиента<input name="client_phone" type="tel" maxlength="30" autocomplete="off"></label>
           <label class="field">Статус<select name="stage"></select></label>
           <label class="field">Сумма сделки, ₽<input name="deal_sum" inputmode="numeric" maxlength="13" autocomplete="off"></label>
-          <label class="field">Тип инвестора<select name="investor_type"></select></label>
+          <label class="field">Тип клиента<select name="investor_type"></select></label>
           <label class="field">Дата показа (если был)<input name="show_date" type="date"></label>
           <label class="field deal-wide">Комментарий<input name="comment" maxlength="300" autocomplete="off"></label>
         </div>
-        <label class="check"><input type="checkbox" name="consent"><span>Инвестор согласен на передачу своих данных Axiom Crim для связи по объекту</span></label>
-        <div><button type="submit" class="btn btn-accent">Добавить инвестора</button></div>
+        <fieldset class="obj-pick"><legend>Объекты: отметьте все, что интересуют клиента</legend><div id="plot-pick"></div></fieldset>
+        <label class="check"><input type="checkbox" name="consent"><span>Клиент согласен на передачу своих данных Axiom Crim для связи по объекту</span></label>
+        <div><button type="submit" class="btn btn-accent">Добавить клиента</button></div>
       </form>
       <div class="table-wrap">
         <table class="deals">
-          <thead><tr><th>Инвестор / объект</th><th>Статус</th><th class="n">Сумма сделки, ₽</th><th>Тип инвестора</th><th class="n">Вознаграждение</th><th>Расчёт</th></tr></thead>
+          <thead><tr><th>Клиент / объекты</th><th>Статус</th><th class="n">Сумма сделки, ₽</th><th>Тип клиента</th><th class="n">Вознаграждение</th><th>Расчёт</th></tr></thead>
           <tbody id="clients-body"><tr><td colspan="6" class="muted-line">Загружаем…</td></tr></tbody>
         </table>
       </div>
@@ -82,9 +82,9 @@
         <button type="button" class="btn btn-accent btn-small" id="invite-copy" disabled>Скопировать</button>
       </div>
       <ul class="rules rules-gap">
-        <li>Вы получаете <b>5% разово</b> — от суммы первой сделки приглашённого агента с розничным или оптовым инвестором.</li>
+        <li>Вы получаете <b>5% разово</b> — от суммы первой сделки приглашённого агента с розничным или оптовым клиентом.</li>
         <li>Сумма попадает в «К выплате» после подтверждения сделки менеджером.</li>
-        <li>Имена и телефоны инвесторов приглашённого агента вам не показываются.</li>
+        <li>Имена и телефоны клиентов приглашённого агента вам не показываются.</li>
       </ul>
       <div class="table-wrap">
         <table class="deals">
@@ -98,6 +98,6 @@
   <script src="config.js?v=032fc14b"></script>
   <script src="objects.js?v=63cd9b77"></script>
   <script src="catalog.js?v=589d6778"></script>
-  <script src="app.js?v=dd3ce7c6"></script>
+  <script src="app.js?v=01cdc1c4"></script>
 </body>
 </html>

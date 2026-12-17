@@ -547,6 +547,11 @@ a.map-thumb:hover { background: rgba(201,165,92,.1); }
 .an-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .an-bar i { display: block; height: 100%; background: var(--accent); }
 .an-visits li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; font-size: 14px; }
+.obj-pick { border: 0; padding: 0; margin: 0; min-width: 0; }
+.obj-pick legend { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+#plot-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.obj-list { display: flex; flex-direction: column; gap: 10px; }
+.obj-edit { background: none; border: 0; padding: 4px 0 0; font: inherit; font-size: 13px; color: var(--accent-hi); cursor: pointer; }
 .sel-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 56px 16px; }
 .sel-empty svg.i { width: 40px; height: 40px; color: var(--muted); }
 .sel-empty p { color: var(--muted); max-width: 380px; }

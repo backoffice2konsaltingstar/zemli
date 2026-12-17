@@ -248,7 +248,7 @@
   }
   function renderDeals(rows) {
     tabDeals.innerHTML = '<div class="panel"><p class="sub">Проверьте сделку и выберите «Подтверждено»: сумма уйдёт агенту в «К выплате». После перевода денег поставьте «Выплачено».</p>' +
-      (rows.length ? '<div class="table-wrap"><table class="deals"><thead><tr><th>Агент</th><th>Инвестор</th><th>Этап</th><th class="n">Сумма</th><th>Закрепление</th><th>Агенту</th><th>Пригласившему 5%</th></tr></thead><tbody>' +
+      (rows.length ? '<div class="table-wrap"><table class="deals"><thead><tr><th>Агент</th><th>Клиент</th><th>Этап</th><th class="n">Сумма</th><th>Закрепление</th><th>Агенту</th><th>Пригласившему 5%</th></tr></thead><tbody>' +
         rows.map(function (d) {
           var statuses = ['На проверке', 'Закреплён', 'Отклонён', 'Сделка'].map(function (x) { return [x, x]; });
           var current = d.status === 'Срок истёк' || d.status === 'Освобождён' ? '<small>' + e(d.status) + '</small>' : '';
@@ -257,7 +257,7 @@
             '<td class="n">' + (d.deal_sum ? rub(d.deal_sum) : '—') + '</td><td>' + sel(d, 'status', statuses, 'Закрепление') + current + '</td>' +
             '<td>' + (d.stage === 'Сделка' && d.reward ? '<b>' + rub(d.reward) + '</b>' + sel(d, 'payout', [['', 'Не подтверждено'], ['Подтверждено', 'Подтверждено'], ['Выплачено', 'Выплачено']], 'Выплата агенту') : '—') + '</td>' +
             '<td>' + (d.ref_bonus && d.stage === 'Сделка' && d.payout ? '<b>' + rub(d.ref_bonus) + '</b><small>' + e(d.inviter) + '</small>' + sel(d, 'ref_payout', [['', 'Не выплачено'], ['Выплачено', 'Выплачено']], 'Выплата пригласившему') : '—') + '</td></tr>';
-        }).join('') + '</tbody></table></div>' : '<p class="muted-line">Агенты пока не добавляли инвесторов.</p>') + '</div>';
+        }).join('') + '</tbody></table></div>' : '<p class="muted-line">Агенты пока не добавляли клиентов.</p>') + '</div>';
   }
   function loadDeals() {
     tabDeals.innerHTML = '<p class="muted-line">Загружаем…</p>';
