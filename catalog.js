@@ -34,6 +34,17 @@
   cfg.CONTACTS = { manager: texts.manager_name, role: texts.manager_role, phone: texts.manager_phone,
     telegram: texts.manager_telegram, max: texts.manager_max, photo: src(texts.manager_photo), email: '', whatsapp: '' };
 
+  // параметры финмодели: меняются в админке, при пустом или неверном значении берётся стандартное
+  var model = {};
+  list(seed.model).forEach(function (p) {
+    var n = Number(String(texts[p[0]] || '').replace(/\s/g, '').replace(',', '.'));
+    model[p[0].slice(6)] = texts[p[0]] && n >= 0 ? n : Number(p[2]);
+  });
+  function applyModel() {
+    var v = { cost: rub(model.cost), entry: rub(model.cost * 10), price: rub(model.price), months: model.months + ' мес.' };
+    document.querySelectorAll('[data-model]').forEach(function (el) { el.textContent = v[el.dataset.model]; });
+  }
+
   function applyTexts() {
     document.querySelectorAll('[data-edit]').forEach(function (el) { var v = texts[el.dataset.edit]; if (v !== undefined && v !== '') el.textContent = v; });
     document.querySelectorAll('[data-edit-href]').forEach(function (el) { var v = url(texts[el.dataset.editHref]); if (v) el.href = v; });
@@ -188,9 +199,10 @@
     }).join('');
   }
 
-  window.AxiomData = { cacheKey: CACHE, esc: esc, rub: rub, src: src, url: url, keyOf: keyOf, sotok: sotok, texts: texts, objects: published, current: current, utilities: utilities, safe: SAFE };
+  window.AxiomData = { cacheKey: CACHE, esc: esc, rub: rub, src: src, url: url, keyOf: keyOf, sotok: sotok, texts: texts, model: model, objects: published, current: current, utilities: utilities, safe: SAFE };
 
   applyTexts();
+  applyModel();
   if (page === 'home') renderHome();
   if (page === 'plot') renderPlot();
   if (page === 'welcome') renderWelcome();

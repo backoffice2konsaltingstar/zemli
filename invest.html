@@ -32,21 +32,13 @@
   <main class="main">
     <div class="no-print">
       <h1 class="page-title">Персональная финансовая модель</h1>
-      <p class="sub">Подставьте значения и сформируйте расчёт для инвестора.</p>
+      <p class="sub">Выберите количество участков и сформируйте расчёт для оптового инвестора.</p>
     </div>
     <form class="panel deal-form fix-form no-print" id="model-form" novalidate>
       <div class="login-error" role="alert"></div>
       <div class="deal-grid">
-        <label class="field">Инвестор<select name="type"><option value="retail">Розничный (1–2 участка)</option><option value="wholesale">Оптовый (от 10 участков)</option></select></label>
-        <label class="field">Имя инвестора<input name="investor" maxlength="80" autocomplete="off"></label>
-        <label class="field">Количество участков<input name="count" inputmode="numeric" maxlength="4"></label>
-        <label class="field"><span data-price-label>Средняя цена участка, ₽</span><input name="price" inputmode="numeric" maxlength="12"></label>
-        <label class="field" data-only="retail">Ожидаемая цена продажи участка, ₽<input name="sale" inputmode="numeric" maxlength="12"></label>
-        <label class="field">Налог с продажи, %<input name="tax" inputmode="decimal" maxlength="5" value="7"></label>
-        <label class="field">Срок реализации, мес.<input name="months" inputmode="numeric" maxlength="3" value="12"></label>
-        <label class="field">Прибыль инвестора, %<input name="share" inputmode="decimal" maxlength="5" value="100"></label>
-        <label class="field" data-only="retail">Услуги отдела продаж, %<input name="fee" inputmode="decimal" maxlength="5" value="20"></label>
-        <label class="field" data-only="retail">Привлечение покупателей, %<input name="ads" inputmode="decimal" maxlength="5" value="0"></label>
+        <label class="field">Количество участков (от 10)<input name="count" type="number" inputmode="numeric" min="10" step="1" value="10"></label>
+        <label class="field">Имя инвестора (необязательно)<input name="investor" maxlength="80" autocomplete="off"></label>
       </div>
       <div><button type="submit" class="btn btn-accent">Сформировать модель</button></div>
     </form>
@@ -57,9 +49,9 @@
   </main>
 </div>
   <script src="config.js?v=032fc14b"></script>
-  <script src="objects.js?v=3edce310"></script>
-  <script src="catalog.js?v=28409787"></script>
+  <script src="objects.js?v=63cd9b77"></script>
+  <script src="catalog.js?v=589d6778"></script>
   <script src="app.js?v=dd3ce7c6"></script>
-  <script src="invest.js?v=328dfd29"></script>
+  <script src="invest.js?v=b7d5bac4"></script>
 </body>
 </html>

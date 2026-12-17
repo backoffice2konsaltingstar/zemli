@@ -40,7 +40,7 @@
       // чтобы на этом компьютере сайт сразу показывал свежие карточки
       try { localStorage.setItem(D.cacheKey, JSON.stringify({ managed: d.managed, objects: d.objects.filter(function (o) { return o.published; }), texts: d.texts })); } catch (x) { /* приватный режим */ }
       root.hidden = false;
-      renderList(); renderTexts();
+      renderList(); renderTexts(); renderModel();
     }).catch(function (x) { fail(x.message); });
   }
 
@@ -301,6 +301,34 @@
     });
     btn.disabled = true;
     api('admin_texts', { texts: out }).then(load).then(function () { toast('Тексты сохранены'); })
+      .catch(function (x) { toast(x.message); btn.disabled = false; });
+  });
+
+  /* ---------- параметры финмодели (хранятся в листе texts) ---------- */
+
+  var tabModel = document.getElementById('tab-model');
+  function renderModel() {
+    tabModel.innerHTML = '<form class="panel deal-form fix-form" novalidate><p class="sub">Эти значения подставляются в финансовую модель. Агент выбирает только количество участков. Пустое поле вернёт стандартное значение.</p>' +
+      '<div class="login-error" role="alert"></div><div class="deal-grid">' + seed.model.map(function (p) {
+        return '<label class="field">' + e(p[1]) + '<input name="' + p[0] + '" inputmode="decimal" maxlength="12" value="' + e(data.texts[p[0]] || p[2]) + '"></label>';
+      }).join('') + '</div><div><button type="submit" class="btn btn-accent">Сохранить параметры</button></div></form>';
+  }
+  tabModel.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var form = ev.target, btn = form.querySelector('[type="submit"]'), err = form.querySelector('.login-error'), out = {}, val = {}, bad = '';
+    seed.model.forEach(function (p) {
+      var v = form.elements[p[0]].value.replace(/\s/g, '').replace(',', '.') || p[2], n = Number(v);
+      var money = /_(cost|price)$/.test(p[0]), months = /_months$/.test(p[0]);
+      var ok = /^\d+(\.\d+)?$/.test(v) && (money ? n > 0 : months ? n >= 1 && n <= 120 && n % 1 === 0 : n <= 100);
+      if (!ok && !bad) bad = 'Проверьте поле «' + p[1] + '»';
+      val[p[0]] = n;
+      out[p[0]] = n === Number(p[2]) ? '' : v;
+    });
+    if (!bad && val.model_fee + val.model_ads > 100) bad = 'Услуги отдела продаж и привлечение клиентов вместе не больше 100%';
+    err.textContent = bad; err.style.display = bad ? 'block' : 'none';
+    if (bad) return;
+    btn.disabled = true;
+    api('admin_texts', { texts: out }).then(load).then(function () { toast('Параметры сохранены'); })
       .catch(function (x) { toast(x.message); btn.disabled = false; });
   });
 
